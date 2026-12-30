@@ -1,0 +1,3274 @@
+<!DOCTYPE html>
+<html lang="id" dir="ltr" data-theme="teddy" data-mode="light">
+<head>
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="CatatanCuan">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Lifely by RivStudio — Habit & Life Tracker</title>
+<style>
+  :root {
+    --font-sans: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, 'Nunito', 'SF Pro Rounded', Roboto, sans-serif;
+    --bg: #FAF5EC;
+    --bg-elev: #FFFFFF;
+    --card: #FFFFFF;
+    --card-2: #F4ECE0;
+    --text: #3D2618;
+    --text-muted: #705847;
+    --border: rgba(61, 38, 24, 0.12);
+    --primary: #D98A4E;
+    --on-primary: #FFFFFF;
+    --accent: #FBB03B;
+    --on-accent: #2D1B0F;
+    --primary-soft: rgba(217, 138, 78, 0.16);
+    --shadow-sm: 0 2px 8px rgba(61, 38, 24, 0.06);
+    --shadow-md: 0 8px 24px rgba(61, 38, 24, 0.09);
+    --shadow-lg: 0 18px 46px rgba(61, 38, 24, 0.16);
+    --radius-sm: 12px;
+    --radius-md: 18px;
+    --radius-lg: 24px;
+    --radius-xl: 30px;
+    --danger: #D64550;
+    --success: #2E9E6B;
+    --warn: #D9922B;
+    --nav-h: 72px;
+    --sidebar-w: 264px;
+    --trans: 220ms cubic-bezier(.22,.8,.36,1);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100%;
+    overflow-x: hidden;
+    line-height: 1.45;
+  }
+  body.no-anim *, body.no-anim *::before, body.no-anim *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  body.reduced-anim *, body.reduced-anim *::before, body.reduced-anim *::after {
+    animation-duration: 120ms !important;
+    transition-duration: 120ms !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+
+  button, input, select, textarea {
+    font-family: inherit;
+    color: inherit;
+  }
+  button {
+    cursor: pointer;
+    border: none;
+    background: none;
+    padding: 0;
+  }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  /* Scrollbars */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+  /* ============ SPLASH SCREEN ============ */
+  #splash-screen {
+    position: fixed; inset: 0; z-index: 9999;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 35%, #FFFDF8 0%, #F7EDE0 65%, #EFE0CC 100%);
+    color: #3D2618;
+    transition: opacity 420ms ease, visibility 420ms ease;
+    padding: 24px; text-align: center;
+  }
+  #splash-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+  .splash-logo-wrap { position: relative; width: 220px; height: 220px; display: flex; align-items: center; justify-content: center; }
+  .splash-check { stroke-dasharray: 90; stroke-dashoffset: 90; animation: drawStroke 900ms 450ms cubic-bezier(.3,.9,.3,1) forwards; }
+  .splash-underline { stroke-dasharray: 120; stroke-dashoffset: 120; animation: drawStroke 600ms 1350ms cubic-bezier(.3,.9,.3,1) forwards; }
+  .splash-rays { opacity: 0; transform-origin: 145px 62px; transform: scale(0.5); animation: popRays 480ms 1750ms cubic-bezier(.2,1.4,.4,1) forwards; }
+  .splash-pen {
+    position: absolute; width: 64px; height: 64px; top: 34px; left: 48px;
+    pointer-events: none; transform-origin: 8px 56px;
+    animation: penGlide 1950ms 220ms cubic-bezier(.42,.08,.28,1) forwards;
+    filter: drop-shadow(0 6px 8px rgba(61,38,24,0.22));
+  }
+  @keyframes drawStroke { to { stroke-dashoffset: 0; } }
+  @keyframes popRays { 0% { opacity: 0; transform: scale(0.4); } 70% { opacity: 1; transform: scale(1.12); } 100% { opacity: 1; transform: scale(1); } }
+  @keyframes penGlide {
+    0% { transform: translate(18px, 14px) rotate(-18deg); opacity: 0; }
+    14% { transform: translate(18px, 14px) rotate(-14deg); opacity: 1; }
+    35% { transform: translate(38px, 34px) rotate(-8deg); opacity: 1; }
+    58% { transform: translate(76px, 0px) rotate(-18deg); opacity: 1; }
+    72% { transform: translate(22px, 108px) rotate(-12deg); opacity: 1; }
+    90% { transform: translate(96px, 104px) rotate(-6deg); opacity: 1; }
+    100% { transform: translate(120px, 84px) rotate(12deg); opacity: 0; }
+  }
+  .splash-brand { margin-top: 8px; opacity: 0; transform: translateY(10px); animation: fadeUp 500ms 1550ms ease forwards; }
+  .splash-brand h1 { margin: 0; font-size: 32px; font-weight: 800; letter-spacing: -0.5px; color: #3D2618; }
+  .splash-brand .by-riv { font-size: 13px; font-weight: 700; color: #C27B43; letter-spacing: 0.4px; margin-top: 2px; }
+  .splash-brand p { margin: 8px 0 0; font-size: 14px; color: #705847; max-width: 280px; }
+  .splash-skip {
+    position: absolute; bottom: 28px; padding: 10px 20px; border-radius: 99px;
+    background: rgba(61,38,24,0.08); color: #3D2618; font-size: 13px; font-weight: 700;
+    transition: background var(--trans);
+  }
+  .splash-skip:hover { background: rgba(61,38,24,0.14); }
+  @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+
+  /* ============ LAYOUT SHELL ============ */
+  #app-shell {
+    display: flex; min-height: 100vh; width: 100%;
+  }
+  #sidebar {
+    display: none;
+    width: var(--sidebar-w); flex-shrink: 0;
+    background: var(--card); border-inline-end: 1px solid var(--border);
+    padding: 20px 16px; flex-direction: column; gap: 18px;
+    position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  }
+  #main-area {
+    flex: 1; min-width: 0; display: flex; flex-direction: column;
+    padding-bottom: calc(var(--nav-h) + 28px);
+  }
+  .top-header {
+    position: sticky; top: 0; z-index: 40;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 16px;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .content-wrap {
+    width: 100%; max-width: 1120px; margin: 0 auto; padding: 16px;
+  }
+  .home-grid {
+    display: grid; grid-template-columns: 1fr; gap: 16px;
+  }
+  .home-side { display: none; flex-direction: column; gap: 16px; }
+
+  @media (min-width: 960px) {
+    #sidebar { display: flex; }
+    #bottom-nav { display: none !important; }
+    #main-area { padding-bottom: 32px; }
+    .top-header .mobile-logo { display: none; }
+    .content-wrap { padding: 24px 28px; }
+    .home-grid { grid-template-columns: minmax(0, 1.55fr) minmax(290px, 0.9fr); align-items: start; }
+    .home-side { display: flex; }
+  }
+
+  /* Floating Mobile Bottom Nav */
+  #bottom-nav {
+    position: fixed; bottom: 12px; left: 12px; right: 12px; z-index: 60;
+    height: 66px; background: var(--card);
+    border: 1px solid var(--border); border-radius: 26px;
+    box-shadow: var(--shadow-lg);
+    display: flex; align-items: center; justify-content: space-around; padding: 0 8px;
+  }
+  .nav-btn {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    min-width: 56px; padding: 6px 8px; border-radius: 16px;
+    color: var(--text-muted); font-size: 11px; font-weight: 700;
+    transition: all var(--trans);
+  }
+  .nav-btn svg { width: 22px; height: 22px; }
+  .nav-btn.active { color: var(--primary); background: var(--primary-soft); }
+  .nav-btn.add-fab {
+    width: 54px; height: 54px; min-width: 54px; border-radius: 50%;
+    background: var(--primary); color: var(--on-primary);
+    box-shadow: 0 8px 20px color-mix(in srgb, var(--primary) 42%, transparent);
+    transform: translateY(-10px);
+  }
+  .nav-btn.add-fab:hover { transform: translateY(-12px) scale(1.04); }
+
+  /* Sidebar items */
+  .side-nav-btn {
+    display: flex; align-items: center; gap: 12px; width: 100%;
+    padding: 11px 14px; border-radius: 16px;
+    color: var(--text-muted); font-weight: 700; font-size: 14px;
+    transition: all var(--trans); text-align: start;
+  }
+  .side-nav-btn:hover { background: var(--card-2); color: var(--text); }
+  .side-nav-btn.active { background: var(--primary-soft); color: var(--primary); }
+  .side-nav-btn svg { width: 20px; height: 20px; flex-shrink: 0; }
+
+  /* Clickable Logo Button */
+  .logo-btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 4px 8px 4px 4px; border-radius: 16px;
+    transition: transform var(--trans), background var(--trans);
+    text-align: start;
+  }
+  .logo-btn:hover { background: var(--card-2); transform: translateY(-1px); }
+  .logo-text strong { display: block; font-size: 17px; font-weight: 800; line-height: 1.05; color: var(--text); }
+  .logo-text span { display: block; font-size: 10.5px; font-weight: 700; color: var(--primary); letter-spacing: 0.2px; }
+
+  /* ============ CARDS & UI PRIMITIVES ============ */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px;
+    box-shadow: var(--shadow-sm);
+  }
+  .card-soft {
+    background: var(--card-2);
+    border-radius: var(--radius-md);
+    padding: 14px;
+  }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 11px 18px; border-radius: 14px; font-weight: 700; font-size: 14px;
+    transition: all var(--trans); min-height: 44px;
+  }
+  .btn-primary {
+    background: var(--primary); color: var(--on-primary);
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--primary) 34%, transparent);
+  }
+  .btn-primary:hover { filter: brightness(1.06); transform: translateY(-1px); }
+  .btn-soft { background: var(--card-2); color: var(--text); }
+  .btn-soft:hover { filter: brightness(0.96); }
+  .btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--text); }
+  .btn-outline:hover { background: var(--card-2); }
+  .btn-danger { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
+  .btn-sm { padding: 7px 12px; font-size: 12.5px; min-height: 34px; border-radius: 11px; }
+  .btn-icon {
+    width: 38px; height: 38px; border-radius: 12px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--card-2); color: var(--text); transition: all var(--trans);
+  }
+  .btn-icon:hover { background: var(--primary-soft); color: var(--primary); }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 99px;
+    font-size: 12px; font-weight: 700;
+    background: var(--card-2); color: var(--text);
+    white-space: nowrap;
+  }
+  .pill-primary { background: var(--primary-soft); color: var(--primary); }
+  .pill-accent { background: var(--accent); color: var(--on-accent); }
+  .pill-success { background: color-mix(in srgb, var(--success) 16%, transparent); color: var(--success); }
+
+  /* Form controls */
+  .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+  .field label { font-size: 12.5px; font-weight: 700; color: var(--text-muted); }
+  .input, .select, .textarea {
+    width: 100%; padding: 11px 14px; border-radius: 14px;
+    border: 1.5px solid var(--border); background: var(--bg-elev); color: var(--text);
+    font-size: 14px; transition: border-color var(--trans);
+  }
+  .input:focus, .select:focus, .textarea:focus { border-color: var(--primary); outline: none; }
+  .textarea { min-height: 82px; resize: vertical; }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  @media (max-width: 520px) { .row-2 { grid-template-columns: 1fr; } }
+
+  /* Avatar rendering */
+  .avatar-circle {
+    border-radius: 50%; overflow: hidden; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--primary-soft); color: var(--text);
+    border: 2px solid var(--card); box-shadow: var(--shadow-sm);
+    font-size: 20px; line-height: 1;
+  }
+  .avatar-circle img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  /* Avatar Picker Component */
+  .avatar-picker-box {
+    background: var(--card-2); border-radius: var(--radius-md); padding: 14px;
+    border: 1px solid var(--border);
+  }
+  .avatar-picker-top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .avatar-tab-bar { display: inline-flex; background: var(--card); border-radius: 12px; padding: 3px; border: 1px solid var(--border); margin-top: 10px; }
+  .avatar-tab-btn { padding: 6px 14px; border-radius: 9px; font-size: 12.5px; font-weight: 700; color: var(--text-muted); }
+  .avatar-tab-btn.active { background: var(--primary); color: var(--on-primary); }
+  .emoji-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 6px;
+    max-height: 165px; overflow-y: auto; padding: 4px 0;
+  }
+  .emoji-opt {
+    height: 40px; border-radius: 11px; font-size: 21px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--card); border: 1.5px solid transparent; transition: all var(--trans);
+  }
+  .emoji-opt:hover { transform: scale(1.08); background: var(--primary-soft); }
+  .emoji-opt.selected { border-color: var(--primary); background: var(--primary-soft); }
+
+  /* Progress Bar */
+  .progress-track {
+    width: 100%; height: 14px; border-radius: 99px;
+    background: var(--card-2); overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; border-radius: 99px;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    transition: width 480ms cubic-bezier(.22,.8,.36,1);
+  }
+
+  /* Section Header */
+  .sec-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin: 20px 0 10px;
+  }
+  .sec-head h2 { margin: 0; font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+
+  /* Habit Card */
+  .habit-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius-md); padding: 14px;
+    display: flex; flex-direction: column; gap: 10px;
+    box-shadow: var(--shadow-sm);
+    transition: transform var(--trans), border-color var(--trans);
+    position: relative;
+  }
+  .habit-card.completed {
+    border-color: color-mix(in srgb, var(--success) 45%, transparent);
+    background: color-mix(in srgb, var(--card) 94%, var(--success) 6%);
+  }
+  .habit-top { display: flex; align-items: flex-start; gap: 12px; }
+  .habit-icon {
+    width: 46px; height: 46px; border-radius: 15px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; color: #fff;
+  }
+  .habit-info { flex: 1; min-width: 0; }
+  .habit-title { font-size: 15.5px; font-weight: 800; margin: 0; word-break: break-word; }
+  .habit-card.completed .habit-title { text-decoration: line-through; opacity: 0.72; }
+  .habit-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; align-items: center; font-size: 12px; color: var(--text-muted); font-weight: 600; }
+  .edit-pen-btn {
+    width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--card-2); color: var(--text); transition: all var(--trans);
+  }
+  .edit-pen-btn:hover { background: var(--primary-soft); color: var(--primary); }
+
+  /* Multi-checkbox slots */
+  .slot-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .slot-box {
+    width: 38px; height: 38px; border-radius: 12px;
+    border: 2px solid var(--border); background: var(--bg-elev);
+    color: var(--text-muted); font-weight: 800; font-size: 12px;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: all 180ms cubic-bezier(.2,1.3,.4,1);
+  }
+  .slot-box.checked {
+    background: var(--success); border-color: var(--success); color: #FFFFFF;
+    transform: scale(1.06);
+  }
+
+  /* Task Card */
+  .task-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius-md); padding: 13px 14px;
+    display: flex; align-items: flex-start; gap: 12px;
+    box-shadow: var(--shadow-sm);
+  }
+  .task-card.done { opacity: 0.72; }
+  .task-card.done .task-title { text-decoration: line-through; }
+  .task-check {
+    width: 26px; height: 26px; border-radius: 9px; flex-shrink: 0; margin-top: 2px;
+    border: 2px solid var(--primary); background: var(--bg-elev); color: var(--on-primary);
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: all var(--trans);
+  }
+  .task-check.checked { background: var(--success); border-color: var(--success); color: #FFFFFF; }
+  .task-body { flex: 1; min-width: 0; }
+  .task-title { font-weight: 800; font-size: 15px; margin: 0; word-break: break-word; }
+  .task-notes { font-size: 12.5px; color: var(--text-muted); margin: 4px 0 0; white-space: pre-wrap; word-break: break-word; }
+  .task-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+
+  /* Mood Picker */
+  .mood-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .mood-btn {
+    width: 42px; height: 42px; border-radius: 14px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--card-2); border: 2px solid transparent;
+    transition: all var(--trans);
+  }
+  .mood-btn:hover { transform: translateY(-2px); }
+  .mood-btn.selected { border-color: var(--primary); background: var(--primary-soft); transform: scale(1.08); }
+
+  /* Day Chips */
+  .day-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .day-chip {
+    min-width: 42px; padding: 7px 10px; border-radius: 12px;
+    font-size: 12px; font-weight: 800;
+    background: var(--card-2); color: var(--text-muted);
+    border: 1.5px solid transparent; transition: all var(--trans);
+  }
+  .day-chip.active { background: var(--primary); color: var(--on-primary); }
+
+  /* Chip pills */
+  .chip-group { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    padding: 6px 12px; border-radius: 99px; font-size: 12.5px; font-weight: 700;
+    background: var(--card-2); color: var(--text); border: 1.5px solid transparent;
+  }
+  .chip.active { background: var(--primary); color: var(--on-primary); }
+
+  /* Tabs */
+  .tabs {
+    display: flex; gap: 4px; background: var(--card-2); padding: 4px;
+    border-radius: 14px; overflow-x: auto; margin-bottom: 14px;
+  }
+  .tab-btn {
+    flex: 1; min-width: max-content; padding: 8px 14px; border-radius: 11px;
+    font-size: 13px; font-weight: 700; color: var(--text-muted);
+    transition: all var(--trans);
+  }
+  .tab-btn.active { background: var(--card); color: var(--text); box-shadow: var(--shadow-sm); }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 500;
+    background: rgba(20, 14, 10, 0.56);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px;
+  }
+  .modal-card {
+    width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto;
+    background: var(--card); color: var(--text);
+    border: 1px solid var(--border); border-radius: 26px;
+    padding: 22px; box-shadow: var(--shadow-lg);
+    animation: modalIn 220ms cubic-bezier(.2,.9,.3,1);
+  }
+  @keyframes modalIn { from { opacity: 0; transform: translateY(14px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+  .modal-head h3 { margin: 0; font-size: 19px; font-weight: 800; }
+
+  /* Onboarding Screen */
+  #onboarding-screen {
+    position: fixed; inset: 0; z-index: 400;
+    background: var(--bg); overflow-y: auto;
+    padding: 20px 16px 40px;
+  }
+  .ob-container { max-width: 680px; margin: 0 auto; }
+  .ob-steps { display: flex; gap: 8px; margin-bottom: 18px; }
+  .ob-step-bar { flex: 1; height: 6px; border-radius: 99px; background: var(--card-2); overflow: hidden; }
+  .ob-step-bar.done { background: var(--primary); }
+
+  /* Calendar Grid */
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 10px; }
+  .cal-dow { text-align: center; font-size: 11px; font-weight: 800; color: var(--text-muted); padding: 4px 0; }
+  .cal-cell {
+    aspect-ratio: 1; border-radius: 14px; background: var(--card-2);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    font-size: 13px; font-weight: 700; position: relative;
+    border: 2px solid transparent; transition: all var(--trans);
+  }
+  .cal-cell.empty { background: transparent; pointer-events: none; }
+  .cal-cell.today { border-color: var(--primary); }
+  .cal-cell.selected { background: var(--primary); color: var(--on-primary); }
+  .cal-dot { width: 7px; height: 7px; border-radius: 50%; }
+
+  /* Palette Grid */
+  .palette-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; }
+  .palette-tile {
+    padding: 10px; border-radius: 16px; border: 2px solid var(--border);
+    background: var(--card); text-align: start; transition: all var(--trans);
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .palette-tile.active { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+  .palette-preview {
+    height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 8px; font-weight: 800; font-size: 13px;
+  }
+
+  /* Virtual Pet Room */
+  .room-stage {
+    position: relative; width: 100%; height: 220px; border-radius: 22px;
+    overflow: hidden; border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .room-scene-svg {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; pointer-events: none;
+  }
+  .room-decor-layer {
+    position: relative; z-index: 2; width: 100%; height: 100%;
+    display: flex; align-items: flex-end; justify-content: center; padding-bottom: 18px;
+  }
+  .room-prop {
+    position: absolute; font-size: 26px; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.16));
+    transition: transform 240ms cubic-bezier(.2,1.4,.4,1), opacity 220ms ease;
+    pointer-events: none;
+  }
+  .room-prop.locked { opacity: 0.25; filter: grayscale(1); }
+  .pet-bounce { animation: petIdle 2.6s ease-in-out infinite; cursor: pointer; }
+  .pet-happy { animation: petJump 520ms cubic-bezier(.2,1.5,.4,1) !important; }
+  @keyframes petIdle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  @keyframes petJump { 0% { transform: scale(1) translateY(0); } 45% { transform: scale(1.14) translateY(-22px); } 100% { transform: scale(1) translateY(0); } }
+
+  /* Draggable Roaming Pet */
+  #roaming-pet {
+    position: fixed; right: 18px; bottom: 92px; z-index: 55;
+    display: flex; flex-direction: column; align-items: center;
+    touch-action: none; cursor: grab; user-select: none;
+  }
+  #roaming-pet:active { cursor: grabbing; }
+  .pet-bubble {
+    background: var(--card); color: var(--text); border: 1px solid var(--border);
+    border-radius: 14px; padding: 6px 10px; font-size: 11.5px; font-weight: 700;
+    box-shadow: var(--shadow-md); max-width: 170px; text-align: center; margin-bottom: 4px;
+    animation: fadeUp 240ms ease;
+  }
+
+  /* Spotlight Tour */
+  #tour-overlay { position: fixed; inset: 0; z-index: 900; pointer-events: auto; }
+  #tour-svg { position: fixed; inset: 0; width: 100%; height: 100%; }
+  #tour-card {
+    position: fixed; z-index: 910; width: min(330px, calc(100vw - 32px));
+    background: var(--card); color: var(--text); border: 1.5px solid var(--primary);
+    border-radius: 22px; padding: 18px; box-shadow: var(--shadow-lg);
+  }
+
+  /* Toast & Confetti */
+  #toast-container {
+    position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+    z-index: 9998; display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+    width: min(92vw, 380px);
+  }
+  .toast {
+    background: var(--text); color: var(--bg);
+    padding: 11px 16px; border-radius: 14px; font-size: 13.5px; font-weight: 700;
+    box-shadow: var(--shadow-lg); text-align: center;
+    animation: fadeUp 220ms ease;
+  }
+  #confetti-layer { position: fixed; inset: 0; pointer-events: none; z-index: 9500; overflow: hidden; }
+  .confetti-p {
+    position: fixed; font-size: 18px; pointer-events: none;
+    animation: confettiFall 1100ms cubic-bezier(.2,.8,.4,1) forwards;
+  }
+  @keyframes confettiFall {
+    0% { opacity: 1; transform: translate(0, 0) scale(1) rotate(0deg); }
+    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.5) rotate(var(--rot)); }
+  }
+
+  .empty-state { text-align: center; padding: 28px 16px; color: var(--text-muted); }
+  .empty-state strong { display: block; color: var(--text); font-size: 15px; margin-top: 6px; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 14px; }
+  table.clean-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  table.clean-table th, table.clean-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: start; }
+  table.clean-table th { background: var(--card-2); font-weight: 800; }
+
+  @media print {
+    #sidebar, #bottom-nav, .top-header, #roaming-pet, .no-print { display: none !important; }
+    #main-area { padding: 0 !important; }
+    .card { box-shadow: none !important; border: 1px solid #ddd !important; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Splash Screen -->
+<div id="splash-screen" role="dialog" aria-label="Lifely by RivStudio">
+  <div class="splash-logo-wrap">
+    <svg width="196" height="196" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="6" y="6" width="188" height="188" rx="46" fill="#FDF8EE"/>
+      <g transform="rotate(-7 100 92)">
+        <rect x="44" y="42" width="112" height="96" rx="22" fill="#FFFDF8" stroke="#3D2618" stroke-width="6.5"/>
+        <path d="M44 64C44 51.85 53.85 42 66 42H134C146.15 42 156 51.85 156 64V76H44V64Z" fill="#E6A979" stroke="#3D2618" stroke-width="6.5"/>
+        <rect x="66" y="28" width="12" height="26" rx="6" fill="#FDF8EE" stroke="#3D2618" stroke-width="5.5"/>
+        <rect x="94" y="26" width="12" height="26" rx="6" fill="#FDF8EE" stroke="#3D2618" stroke-width="5.5"/>
+        <rect x="122" y="28" width="12" height="26" rx="6" fill="#FDF8EE" stroke="#3D2618" stroke-width="5.5"/>
+        <path class="splash-check" d="M76 105L93 121L128 88" stroke="#3D2618" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <g class="splash-rays" stroke="#FBB03B" stroke-width="6.5" stroke-linecap="round">
+        <line x1="160" y1="54" x2="174" y2="42"/>
+        <line x1="165" y1="70" x2="182" y2="66"/>
+        <line x1="162" y1="86" x2="176" y2="92"/>
+      </g>
+      <path class="splash-underline" d="M56 164C84 156 116 156 144 164" stroke="#FBB03B" stroke-width="6" stroke-linecap="round"/>
+    </svg>
+    <!-- Floating handless pen -->
+    <svg class="splash-pen" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g transform="rotate(42 32 32)">
+        <rect x="24" y="6" width="16" height="36" rx="6" fill="#E6A979" stroke="#3D2618" stroke-width="3.5"/>
+        <rect x="24" y="14" width="16" height="6" fill="#FBB03B" stroke="#3D2618" stroke-width="2.5"/>
+        <path d="M24 42L32 58L40 42Z" fill="#FFFDF8" stroke="#3D2618" stroke-width="3.5" stroke-linejoin="round"/>
+        <circle cx="32" cy="56" r="2.2" fill="#3D2618"/>
+      </g>
+    </svg>
+  </div>
+  <div class="splash-brand">
+    <h1>Lifely</h1>
+    <div class="by-riv">by RivStudio</div>
+    <p id="splash-tagline">Catat kebiasaan. Bangun rutinitas. Tumbuhkan duniamu.</p>
+  </div>
+  <button class="splash-skip" onclick="hideSplash()" id="splash-skip-btn">Lewati →</button>
+</div>
+
+<!-- Onboarding Screen -->
+<div id="onboarding-screen" style="display:none;"></div>
+
+<!-- Main App Shell -->
+<div id="app-shell" style="display:none;">
+  <aside id="sidebar" aria-label="Sidebar Navigation"></aside>
+  <div id="main-area">
+    <header class="top-header" id="top-header"></header>
+    <main class="content-wrap" id="view-root"></main>
+  </div>
+</div>
+
+<!-- Mobile Bottom Navigation -->
+<nav id="bottom-nav" style="display:none;" aria-label="Main Navigation"></nav>
+
+<!-- Interactive Draggable Roaming Pet -->
+<div id="roaming-pet" style="display:none;" title="Ketuk atau geser aku!"></div>
+
+<!-- Spotlight Guided Tour -->
+<div id="tour-overlay" style="display:none;">
+  <svg id="tour-svg" width="100%" height="100%">
+    <defs>
+      <mask id="tour-mask">
+        <rect width="100%" height="100%" fill="white"/>
+        <rect id="tour-hole" x="0" y="0" width="0" height="0" rx="18" fill="black"/>
+      </mask>
+    </defs>
+    <rect width="100%" height="100%" fill="rgba(16, 11, 8, 0.68)" mask="url(#tour-mask)"/>
+    <rect id="tour-ring" x="0" y="0" width="0" height="0" rx="18" fill="none" stroke="#FBB03B" stroke-width="3.5"/>
+  </svg>
+  <div id="tour-card"></div>
+</div>
+
+<!-- Modal Root -->
+<div id="modal-root"></div>
+
+<!-- Toast & Confetti -->
+<div id="toast-container"></div>
+<div id="confetti-layer"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ============================================================
+     1. TRILINGUAL I18N (ID default, EN, AR RTL)
+     ============================================================ */
+  const I18N = {
+    id: {
+      tagline: 'Catat kebiasaan. Bangun rutinitas. Tumbuhkan duniamu.',
+      skip: 'Lewati →',
+      navHome: 'Beranda', navCal: 'Kalender', navAdd: 'Tambah', navInsights: 'Wawasan', navProfile: 'Profil',
+      goodMorning: 'Selamat pagi', goodAfternoon: 'Selamat siang', goodEvening: 'Selamat sore', goodNight: 'Selamat malam',
+      readyToday: 'Siap bikin hari ini terasa ringan & bermakna?',
+      howFeeling: 'Bagaimana perasaanmu hari ini?',
+      aiNoteTitle: 'Catatan Lifely', aiRefresh: 'Acak lagi',
+      todayProgress: 'Progress Hari Ini',
+      todayHabits: 'Kebiasaan Hari Ini',
+      dailyTasks: 'Tugas Harian',
+      addTaskBtn: 'Tambah Tugas Harian',
+      taskTitlePh: 'Contoh: Belanja bulanan di pasar...',
+      taskDetailToggle: 'Atur jam, durasi & keterangan',
+      taskStartTime: 'Jam Mulai', taskEndTime: 'Jam Selesai',
+      taskDuration: 'Durasi', taskNotes: 'Keterangan / Catatan',
+      taskNotesPh: 'Misal: Beli sayur, susu, dan buah; bawa tas belanja...',
+      taskSubtasks: 'Subtugas (pisahkan dengan koma atau baris)',
+      save: 'Simpan', cancel: 'Batal', edit: 'Ubah', delete: 'Hapus', close: 'Tutup', add: 'Tambah',
+      done: 'Selesai', undo: 'Batalkan', back: 'Kembali', next: 'Lanjut', finish: 'Mulai Sekarang',
+      min: 'menit', hr: 'jam', sec: 'detik',
+      cat: 'Kategori', date: 'Tanggal', notes: 'Catatan',
+      obStep1Title: 'Halo! Kenalan dulu yuk',
+      obStep1Sub: 'Semua data ini tersimpan aman di perangkatmu & bisa diubah kapan saja.',
+      obStep2Title: 'Kebiasaan Awal Anda',
+      obStep2Sub: 'Tambahkan kebiasaan yang ingin dibangun (opsional). Tekan ikon pensil kapan saja untuk mengedit.',
+      yourName: 'Nama Panggilan', gender: 'Jenis Kelamin (opsional)', age: 'Usia',
+      genderOpt: ['Tidak disebutkan', 'Perempuan', 'Laki-laki', 'Lainnya'],
+      avatarLabel: 'Foto Profil atau Emoji',
+      uploadPhoto: 'Upload Foto Profil', changePhoto: 'Ganti Foto', removePhoto: 'Hapus Foto',
+      pickEmoji: 'Pilih Emoji',
+      choosePet: 'Pilih Teman Pet', petName: 'Nama Pet Kamu', petNamePh: 'Contoh: Mochi, Kiko, Milo...',
+      manualTab: 'Manual', autoTab: 'Otomatis (Catatan Simpel)',
+      autoPh: 'Contoh:\nGYM pukul 12:00 1jam setiap hari\nMinum air 8 gelas\nBaca buku 30 menit senin rabu jumat\nSkincare 2x sehari',
+      parseBtn: 'Proses Otomatis', addAllParsed: 'Tambahkan Semua ke Daftar',
+      starterPacks: 'Paket Cepat',
+      seeDemo: 'Lihat Demo Instan',
+      emptyHabits: 'Kebun kecilmu masih menunggu kebiasaan pertama.',
+      emptyTasks: 'Belum ada tugas khusus hari ini. Tambahkan bila perlu ya!',
+      tourSkip: 'Lewati', tourNext: 'Lanjut', tourBack: 'Kembali', tourDone: 'Siap Pakai!',
+      logoHubUsers: 'Pengguna', logoHubSettings: 'Pengaturan', logoHubAbout: 'Tentang & Panduan', logoHubWrapped: 'Wrapped & Ekspor',
+      addUser: '+ Tambah Pengguna',
+      roamingPetLabel: 'Tampilkan Pet berkeliaran di Beranda',
+      themesTitle: '30 Palet Warna Tema',
+      modeLight: 'Terang', modeDark: 'Gelap', modeSystem: 'Sistem',
+      langTitle: 'Bahasa Aplikasi',
+      animTitle: 'Animasi',
+      animFull: 'Penuh', animReduced: 'Ringan', animBattery: 'Hemat Daya',
+      streakDays: 'hari beruntun',
+      xpLabel: 'XP', levelLabel: 'Level',
+      roomTitle: 'Rumah Pet Kamu',
+      achievementsTitle: 'Pencapaian',
+      goalsTitle: 'Target / Goals',
+      journalTitle: 'Jurnal Pribadi',
+      exportJson: 'Ekspor JSON', exportCsv: 'Ekspor CSV', printPdf: 'Cetak Laporan PDF',
+      resetData: 'Reset Semua Data',
+      replaySplash: 'Putar Ulang Animasi Pembuka',
+      replayTour: 'Ulangi Panduan Interaktif',
+      allDoneMsg: 'Luar biasa! Semua selesai hari ini!',
+      someDoneMsg: (d, t) => `${d} hal selesai hari ini. Itu tetap progres!`,
+      zeroDoneMsg: 'Tidak apa-apa. Mulai pelan-pelan hari ini ya.'
+    },
+    en: {
+      tagline: 'Track habits. Build routines. Grow your little world.',
+      skip: 'Skip →',
+      navHome: 'Home', navCal: 'Calendar', navAdd: 'Add', navInsights: 'Insights', navProfile: 'Profile',
+      goodMorning: 'Good morning', goodAfternoon: 'Good afternoon', goodEvening: 'Good evening', goodNight: 'Good night',
+      readyToday: 'Ready to make today feel light & meaningful?',
+      howFeeling: 'How are you feeling today?',
+      aiNoteTitle: 'Lifely Note', aiRefresh: 'Refresh',
+      todayProgress: "Today's Progress",
+      todayHabits: "Today's Habits",
+      dailyTasks: 'Daily Tasks',
+      addTaskBtn: 'Add Daily Task',
+      taskTitlePh: 'e.g., Monthly grocery shopping...',
+      taskDetailToggle: 'Set time, duration & notes',
+      taskStartTime: 'Start Time', taskEndTime: 'End Time',
+      taskDuration: 'Duration', taskNotes: 'Details / Notes',
+      taskNotesPh: 'e.g., Buy veggies, milk, fruit; bring tote bag...',
+      taskSubtasks: 'Subtasks (comma or newline separated)',
+      save: 'Save', cancel: 'Cancel', edit: 'Edit', delete: 'Delete', close: 'Close', add: 'Add',
+      done: 'Done', undo: 'Undo', back: 'Back', next: 'Next', finish: 'Start Now',
+      min: 'min', hr: 'hr', sec: 'sec',
+      cat: 'Category', date: 'Date', notes: 'Notes',
+      obStep1Title: "Hi! Let's get to know you",
+      obStep1Sub: 'All data stays private on your device and can be edited anytime.',
+      obStep2Title: 'Your Initial Habits',
+      obStep2Sub: 'Add habits you want to build (optional). Tap the pen icon anytime to edit.',
+      yourName: 'Nickname', gender: 'Gender (optional)', age: 'Age',
+      genderOpt: ['Prefer not to say', 'Female', 'Male', 'Other'],
+      avatarLabel: 'Profile Photo or Emoji',
+      uploadPhoto: 'Upload Profile Photo', changePhoto: 'Change Photo', removePhoto: 'Remove Photo',
+      pickEmoji: 'Pick Emoji',
+      choosePet: 'Choose Your Pet', petName: 'Your Pet Name', petNamePh: 'e.g., Mochi, Kiko, Milo...',
+      manualTab: 'Manual', autoTab: 'Auto (Simple Note)',
+      autoPh: 'Example:\nGYM at 12:00 1hr every day\nDrink water 8 glasses\nRead book 30 min mon wed fri\nSkincare 2x daily',
+      parseBtn: 'Auto Parse', addAllParsed: 'Add All to List',
+      starterPacks: 'Quick Packs',
+      seeDemo: 'Explore Instant Demo',
+      emptyHabits: 'Your little garden is waiting for its first habit.',
+      emptyTasks: 'No special tasks for today yet. Add one whenever needed!',
+      tourSkip: 'Skip', tourNext: 'Next', tourBack: 'Back', tourDone: 'Got it!',
+      logoHubUsers: 'Users', logoHubSettings: 'Settings', logoHubAbout: 'About & Guide', logoHubWrapped: 'Wrapped & Export',
+      addUser: '+ Add User',
+      roamingPetLabel: 'Show roaming Pet on Home',
+      themesTitle: '30 Color Palette Themes',
+      modeLight: 'Light', modeDark: 'Dark', modeSystem: 'System',
+      langTitle: 'App Language',
+      animTitle: 'Animations',
+      animFull: 'Full', animReduced: 'Reduced', animBattery: 'Battery Saver',
+      streakDays: 'day streak',
+      xpLabel: 'XP', levelLabel: 'Level',
+      roomTitle: 'Your Pet Room',
+      achievementsTitle: 'Achievements',
+      goalsTitle: 'Goals',
+      journalTitle: 'Private Journal',
+      exportJson: 'Export JSON', exportCsv: 'Export CSV', printPdf: 'Print PDF Report',
+      resetData: 'Reset All Data',
+      replaySplash: 'Replay Splash Animation',
+      replayTour: 'Replay Interactive Tour',
+      allDoneMsg: 'Amazing! Everything is done today!',
+      someDoneMsg: (d, t) => `${d} things done today. That's still progress!`,
+      zeroDoneMsg: "It's okay. Start gently again today."
+    },
+    ar: {
+      tagline: 'تتبع عاداتك. ابنِ روتينك. نمِّ عالمك الصغير.',
+      skip: 'تخطي →',
+      navHome: 'الرئيسية', navCal: 'التقويم', navAdd: 'إضافة', navInsights: 'تحليلات', navProfile: 'حسابي',
+      goodMorning: 'صباح الخير', goodAfternoon: 'مساء النور', goodEvening: 'مساء الخير', goodNight: 'تصبح على خير',
+      readyToday: 'هل أنت مستعد لجعل اليوم لطيفًا ومثمرًا؟',
+      howFeeling: 'كيف تشعر اليوم؟',
+      aiNoteTitle: 'ملاحظة لايفلي', aiRefresh: 'تحديث',
+      todayProgress: 'تقدم اليوم',
+      todayHabits: 'عادات اليوم',
+      dailyTasks: 'مهام يومية',
+      addTaskBtn: 'إضافة مهمة يومية',
+      taskTitlePh: 'مثال: تسوق البقالة الشهري...',
+      taskDetailToggle: 'ضبط الوقت والمدة والملاحظات',
+      taskStartTime: 'وقت البدء', taskEndTime: 'وقت الانتهاء',
+      taskDuration: 'المدة', taskNotes: 'التفاصيل / ملاحظات',
+      taskNotesPh: 'مثال: شراء خضار وحليب وفواكه...',
+      taskSubtasks: 'مهام فرعية (افصل بينها بفاصلة أو سطر)',
+      save: 'حفظ', cancel: 'إلغاء', edit: 'تعديل', delete: 'حذف', close: 'إغلاق', add: 'إضافة',
+      done: 'تم', undo: 'تراجع', back: 'رجوع', next: 'التالي', finish: 'ابدأ الآن',
+      min: 'دقيقة', hr: 'ساعة', sec: 'ثانية',
+      cat: 'الفئة', date: 'التاريخ', notes: 'ملاحظات',
+      obStep1Title: 'مرحبًا! لنتعرف عليك',
+      obStep1Sub: 'جميع البيانات تبقى محفوظة على جهازك ويمكن تعديلها دائمًا.',
+      obStep2Title: 'عاداتك الأولية',
+      obStep2Sub: 'أضف العادات التي ترغب في بنائها (اختياري). اضغط أيقونة القلم للتعديل.',
+      yourName: 'الاسم المستعار', gender: 'الجنس (اختياري)', age: 'العمر',
+      genderOpt: ['أفضل عدم الذكر', 'أنثى', 'ذكر', 'آخر'],
+      avatarLabel: 'صورة الملف الشخصي أو إيموجي',
+      uploadPhoto: 'رفع صورة شخصية', changePhoto: 'تغيير الصورة', removePhoto: 'حذف الصورة',
+      pickEmoji: 'اختر إيموجي',
+      choosePet: 'اختر حيوانك الأليف', petName: 'اسم الحيوان الأليف', petNamePh: 'مثال: موتشي، كيكو، ميلو...',
+      manualTab: 'يدوي', autoTab: 'تلقائي (ملاحظة بسيطة)',
+      autoPh: 'مثال:\nGYM pukul 12:00 1jam setiap hari\nشرب الماء 8 أكواب',
+      parseBtn: 'تحليل تلقائي', addAllParsed: 'إضافة الكل للقائمة',
+      starterPacks: 'حزم سريعة',
+      seeDemo: 'تجربة العرض السريع',
+      emptyHabits: 'حديقتك الصغيرة تنتظر أول عادة.',
+      emptyTasks: 'لا توجد مهام خاصة اليوم بعد.',
+      tourSkip: 'تخطي', tourNext: 'التالي', tourBack: 'السابق', tourDone: 'جاهز!',
+      logoHubUsers: 'المستخدمون', logoHubSettings: 'الإعدادات', logoHubAbout: 'حول والدليل', logoHubWrapped: 'ملخص وتصدير',
+      addUser: '+ إضافة مستخدم',
+      roamingPetLabel: 'إظهار الحيوان الأليف في الرئيسية',
+      themesTitle: '30 لوحة ألوان',
+      modeLight: 'فاتح', modeDark: 'داكن', modeSystem: 'النظام',
+      langTitle: 'لغة التطبيق',
+      animTitle: 'الحركات',
+      animFull: 'كاملة', animReduced: 'خفيفة', animBattery: 'توفير الطاقة',
+      streakDays: 'أيام متتالية',
+      xpLabel: 'XP', levelLabel: 'المستوى',
+      roomTitle: 'غرفة حيوانك الأليف',
+      achievementsTitle: 'الإنجازات',
+      goalsTitle: 'الأهداف',
+      journalTitle: 'مذكرات خاصة',
+      exportJson: 'تصدير JSON', exportCsv: 'تصدير CSV', printPdf: 'طباعة تقرير PDF',
+      resetData: 'إعادة ضبط البيانات',
+      replaySplash: 'إعادة تشغيل شاشة البداية',
+      replayTour: 'إعادة الجولة التفاعلية',
+      allDoneMsg: 'رائع! أنجزت كل شيء اليوم!',
+      someDoneMsg: (d) => `أنجزت ${d} اليوم. هذا تقدم جميل!`,
+      zeroDoneMsg: 'لا بأس. ابدأ بهدوء اليوم.'
+    }
+  };
+
+  /* ============================================================
+     2. 30 CURATED COLOR PALETTES + REAL WCAG 2.1 CONTRAST ENGINE
+     ============================================================ */
+  const PALETTES = [
+    { id: 'teddy', name: 'Teddy', bg: '#FAF5EC', card: '#FFFFFF', primary: '#D98A4E', accent: '#FBB03B', text: '#3D2618' },
+    { id: 'sakura', name: 'Sakura', bg: '#FFF4F7', card: '#FFFFFF', primary: '#E0648B', accent: '#FFA6C1', text: '#421E2A' },
+    { id: 'nature', name: 'Nature', bg: '#F2F7F1', card: '#FFFFFF', primary: '#3D7A52', accent: '#8CC084', text: '#1E3326' },
+    { id: 'ocean', name: 'Ocean', bg: '#EFF6FA', card: '#FFFFFF', primary: '#257AA6', accent: '#5CC2E6', text: '#122E3D' },
+    { id: 'midnight', name: 'Midnight', bg: '#131722', card: '#1C2233', primary: '#7B93F5', accent: '#FBB03B', text: '#EDF1FA' },
+    { id: 'cloud', name: 'Cloud', bg: '#F5F7FA', card: '#FFFFFF', primary: '#5A7696', accent: '#9AB3D1', text: '#212D3B' },
+    { id: 'strawberry', name: 'Strawberry', bg: '#FFF2F2', card: '#FFFFFF', primary: '#D94359', accent: '#FF9EAA', text: '#401820' },
+    { id: 'galaxy', name: 'Galaxy', bg: '#1A132B', card: '#261C3D', primary: '#B37BF5', accent: '#62D5E8', text: '#F3EDFA' },
+    { id: 'coffee', name: 'Coffee', bg: '#F6F0EA', card: '#FFFFFF', primary: '#7A5138', accent: '#C89B74', text: '#2E1C12' },
+    { id: 'matcha', name: 'Matcha', bg: '#F4F7EE', card: '#FFFFFF', primary: '#6B8F4E', accent: '#B8D48E', text: '#253318' },
+    { id: 'lavender', name: 'Lavender', bg: '#F6F3FC', card: '#FFFFFF', primary: '#7D5EC9', accent: '#C4B0F5', text: '#281B45' },
+    { id: 'terracotta', name: 'Terracotta', bg: '#FAF1EC', card: '#FFFFFF', primary: '#C45B3E', accent: '#EFA47F', text: '#3B1B12' },
+    { id: 'slate', name: 'Slate', bg: '#F1F3F6', card: '#FFFFFF', primary: '#475569', accent: '#94A3B8', text: '#1E293B' },
+    { id: 'mint', name: 'Mint', bg: '#EFFAF7', card: '#FFFFFF', primary: '#218A78', accent: '#75D9C3', text: '#11332D' },
+    { id: 'peach', name: 'Peach', bg: '#FFF5EF', card: '#FFFFFF', primary: '#E07952', accent: '#FFB899', text: '#402116' },
+    { id: 'indigo', name: 'Indigo', bg: '#F1F3FB', card: '#FFFFFF', primary: '#4355B9', accent: '#91A0F2', text: '#1A2047' },
+    { id: 'sunset', name: 'Sunset', bg: '#FFF5EE', card: '#FFFFFF', primary: '#D95B43', accent: '#F7B05B', text: '#3D1D16' },
+    { id: 'emerald', name: 'Emerald', bg: '#EDF7F3', card: '#FFFFFF', primary: '#1F7A5A', accent: '#62CFA6', text: '#103025' },
+    { id: 'charcoal', name: 'Charcoal', bg: '#18181B', card: '#242429', primary: '#A1A1AA', accent: '#F59E0B', text: '#F4F4F5' },
+    { id: 'sand', name: 'Sand', bg: '#F8F4EC', card: '#FFFFFF', primary: '#9C7E4E', accent: '#DEC18E', text: '#332919' },
+    { id: 'berry', name: 'Berry', bg: '#FAF0F5', card: '#FFFFFF', primary: '#A63A74', accent: '#E691BD', text: '#361326' },
+    { id: 'teal', name: 'Teal', bg: '#EDF7F8', card: '#FFFFFF', primary: '#19757D', accent: '#68C7CF', text: '#102F33' },
+    { id: 'honey', name: 'Honey', bg: '#FCF8EC', card: '#FFFFFF', primary: '#C28219', accent: '#F7C948', text: '#3B2809' },
+    { id: 'plum', name: 'Plum', bg: '#F7F0F7', card: '#FFFFFF', primary: '#7A3E7A', accent: '#C98EC9', text: '#2E162E' },
+    { id: 'ice', name: 'Ice', bg: '#F2F9FC', card: '#FFFFFF', primary: '#3A7EA8', accent: '#9CD2F2', text: '#163142' },
+    { id: 'coral', name: 'Coral', bg: '#FFF3F0', card: '#FFFFFF', primary: '#D95D50', accent: '#FFA89E', text: '#3D1A16' },
+    { id: 'sage', name: 'Sage', bg: '#F3F6F3', card: '#FFFFFF', primary: '#5A785F', accent: '#A8C4AD', text: '#202E22' },
+    { id: 'mocha', name: 'Mocha', bg: '#F5F0EC', card: '#FFFFFF', primary: '#6E4C3E', accent: '#B89282', text: '#291B15' },
+    { id: 'steel', name: 'Steel', bg: '#F2F4F7', card: '#FFFFFF', primary: '#3B526B', accent: '#8FA8C4', text: '#182430' },
+    { id: 'butter', name: 'Butter', bg: '#FDFBF0', card: '#FFFFFF', primary: '#B39222', accent: '#F2DC79', text: '#362D0C' }
+  ];
+
+  function hexToRgb(hex) {
+    const h = hex.replace('#', '');
+    const n = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h, 16);
+    return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+  }
+  function relLum(hex) {
+    const { r, g, b } = hexToRgb(hex);
+    const f = v => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+  }
+  function contrastRatio(h1, h2) {
+    const l1 = relLum(h1), l2 = relLum(h2);
+    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+  }
+  function bestOnColor(bgHex) {
+    return contrastRatio(bgHex, '#181311') >= contrastRatio(bgHex, '#FFFFFF') ? '#181311' : '#FFFFFF';
+  }
+  function mixHex(h1, h2, w = 0.5) {
+    const a = hexToRgb(h1), b = hexToRgb(h2);
+    const c = k => Math.round(a[k] * (1 - w) + b[k] * w).toString(16).padStart(2, '0');
+    return `#${c('r')}${c('g')}${c('b')}`;
+  }
+
+  function applyTheme(paletteId, mode) {
+    const pal = PALETTES.find(p => p.id === paletteId) || PALETTES[0];
+    const sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const isDark = mode === 'dark' || (mode === 'system' && sysDark);
+    const palIsDark = relLum(pal.bg) < 0.2;
+
+    let bg = pal.bg, card = pal.card, text = pal.text, card2, muted, border;
+    if (isDark && !palIsDark) {
+      bg = mixHex('#141316', pal.primary, 0.08);
+      card = mixHex('#1F1D22', pal.primary, 0.10);
+      card2 = mixHex('#2A272E', pal.primary, 0.12);
+      text = '#F4EFEA';
+      muted = '#C6BCB2';
+      border = 'rgba(255,255,255,0.14)';
+    } else if (!isDark && palIsDark) {
+      bg = mixHex('#F8F7FA', pal.primary, 0.06);
+      card = '#FFFFFF';
+      card2 = mixHex('#EFEBF2', pal.primary, 0.08);
+      text = '#1F1B24';
+      muted = '#5B5366';
+      border = 'rgba(25,20,35,0.12)';
+    } else if (isDark) {
+      card2 = mixHex(card, '#FFFFFF', 0.09);
+      muted = mixHex(text, bg, 0.28);
+      border = 'rgba(255,255,255,0.14)';
+    } else {
+      card2 = mixHex(bg, pal.text, 0.05);
+      muted = mixHex(text, bg, 0.36);
+      border = `rgba(${hexToRgb(text).r},${hexToRgb(text).g},${hexToRgb(text).b},0.12)`;
+    }
+
+    const primary = pal.primary;
+    const accent = pal.accent;
+    const onPrimary = bestOnColor(primary);
+    const onAccent = bestOnColor(accent);
+
+    const r = document.documentElement.style;
+    r.setProperty('--bg', bg);
+    r.setProperty('--bg-elev', isDark ? card2 : card);
+    r.setProperty('--card', card);
+    r.setProperty('--card-2', card2);
+    r.setProperty('--text', text);
+    r.setProperty('--text-muted', muted);
+    r.setProperty('--border', border);
+    r.setProperty('--primary', primary);
+    r.setProperty('--on-primary', onPrimary);
+    r.setProperty('--accent', accent);
+    r.setProperty('--on-accent', onAccent);
+    r.setProperty('--primary-soft', `color-mix(in srgb, ${primary} ${isDark ? '24%' : '15%'}, transparent)`);
+    document.documentElement.dataset.theme = pal.id;
+    document.documentElement.dataset.mode = isDark ? 'dark' : 'light';
+  }
+
+  /* ============================================================
+     3. CUTE INLINE SVG GRAPHICS & EMOJI CATALOG
+     ============================================================ */
+  const AVATAR_EMOJIS = {
+    'Ekspresi': ['😊','🥰','😎','🤗','😌','🤩','🥳','😴','🤓','😇','🤠','🥺','😋','🧐','✨'],
+    'Hewan': ['🐱','🐰','🐻','🐶','🐼','🦊','🐨','🐸','🐥','🦋','🦄','🐧','🐹','🦉','🐙'],
+    'Alam': ['🌸','🌷','🌻','🌿','🍀','🌙','☀️','🌈','⭐','🍓','🍑','🍵','☕','🌊','🍄'],
+    'Vibes': ['🎀','🎧','📚','🎨','🎮','🏃','🧘','💪','💎','🧸','🪐','🎵','💡','🔥','🫶']
+  };
+  const HABIT_EMOJIS = ['💧','📚','🏋️','🧘','🧴','🇩🇪','🇬🇧','🏃','🥗','😴','🧹','💰','💊','🎨','🎧','☀️','🌙','✍️','🚶','🍎','🦷','🛏️','📵','🧠','☕','🌿','🔥','⭐','🎯','✨'];
+  const HABIT_COLORS = ['#D98A4E','#E0648B','#3D7A52','#257AA6','#7D5EC9','#C45B3E','#218A78','#D94359','#C28219','#475569'];
+  const PET_TYPES = [
+    { id: 'cat', label: 'Kucing', color: '#F2BC8A', ear: '#E09A60', cheek: '#FF9EAA' },
+    { id: 'bunny', label: 'Kelinci', color: '#FFF0F3', ear: '#F2B5C4', cheek: '#FF9EB5' },
+    { id: 'bear', label: 'Beruang', color: '#C9956C', ear: '#9E6D48', cheek: '#F59A8B' },
+    { id: 'dog', label: 'Anjing', color: '#EBCBA5', ear: '#A8794B', cheek: '#FF9EAA' },
+    { id: 'panda', label: 'Panda', color: '#FFFFFF', ear: '#2D2A2E', cheek: '#FF9EB5' },
+    { id: 'fox', label: 'Rubah', color: '#E87E45', ear: '#3D2618', cheek: '#FFA894' }
+  ];
+  const PET_ACCESSORIES = [
+    { id: 'none', label: 'Polos', icon: '✨' },
+    { id: 'bow', label: 'Pita', icon: '🎀' },
+    { id: 'crown', label: 'Mahkota', icon: '👑' },
+    { id: 'glasses', label: 'Kacamata', icon: '🕶️' },
+    { id: 'flower', label: 'Bunga', icon: '🌸' },
+    { id: 'scarf', label: 'Syal', icon: '🧣' },
+    { id: 'hat', label: 'Topi', icon: '🎩' },
+    { id: 'beret', label: 'Baret', icon: '🎨' },
+    { id: 'headphones', label: 'Headphone', icon: '🎧' },
+    { id: 'sprout', label: 'Tunas', icon: '🌱' },
+    { id: 'halo', label: 'Halo', icon: '😇' }
+  ];
+  const PET_SHAPES = [
+    { id: 'chubby', label: 'Chubby Cozy', rx: 27, ry: 23, cy: 46 },
+    { id: 'classic', label: 'Classic', rx: 23, ry: 24, cy: 45 },
+    { id: 'mochi', label: 'Mochi Round', rx: 29, ry: 21, cy: 48 }
+  ];
+  const ROOM_DECOR_ITEMS = [
+    { id: 'bookshelf', label: 'Rak Buku', icon: '📚', unlockLv: 1, style: 'right:14px;bottom:34px;font-size:30px;' },
+    { id: 'fern', label: 'Tanaman Pot', icon: '🪴', unlockLv: 1, style: 'left:16px;bottom:32px;font-size:28px;' },
+    { id: 'lights', label: 'Lampu Gantung', icon: '✨', unlockLv: 2, style: 'top:12px;right:18px;font-size:22px;' },
+    { id: 'desk', label: 'Meja Vinyl', icon: '🎛️', unlockLv: 2, style: 'left:54px;bottom:32px;font-size:24px;' },
+    { id: 'rug', label: 'Karpet Cozy', icon: '🧶', unlockLv: 3, style: 'bottom:10px;font-size:26px;' },
+    { id: 'sunbeam', label: 'Cahaya Pagi', icon: '🌤️', unlockLv: 3, style: 'top:10px;left:16px;font-size:24px;' },
+    { id: 'frame', label: 'Bingkai Seni', icon: '🖼️', unlockLv: 4, style: 'top:48px;left:14px;font-size:22px;' },
+    { id: 'lamp', label: 'Lampu Lantai', icon: '🏮', unlockLv: 5, style: 'right:56px;bottom:34px;font-size:25px;' }
+  ];
+  const PET_NAME_POOL = ['Mochi','Kiko','Milo','Boba','Nori','Pipo','Lulu','Tofu','Cici','Choco','Sora','Yuki'];
+  const DEFAULT_CATEGORIES = ['Kesehatan','Olahraga','Belajar','Kerja','Pribadi','Wellness','Keuangan','Membaca','Sosial','Rumah'];
+  const MOODS = [
+    { id: 'amazing', label: 'Luar Biasa', color: '#2E9E6B' },
+    { id: 'great', label: 'Senang', color: '#4EA87E' },
+    { id: 'good', label: 'Baik', color: '#78B85C' },
+    { id: 'normal', label: 'Biasa', color: '#D9922B' },
+    { id: 'bad', label: 'Kurang Oke', color: '#E07952' },
+    { id: 'terrible', label: 'Berat', color: '#D64550' },
+    { id: 'angry', label: 'Kesal', color: '#B8324B' }
+  ];
+  const DAYS_SHORT = ['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+  const ROOM_ENVS = [
+    { id: 'cozy', name: 'Kamar Hangat', bg: 'linear-gradient(180deg, #FFF7EB 0%, #F2DFC6 100%)' },
+    { id: 'study', name: 'Ruang Belajar', bg: 'linear-gradient(180deg, #EDF4FA 0%, #D3E5F5 100%)' },
+    { id: 'garden', name: 'Taman Mini', bg: 'linear-gradient(180deg, #EEF8F0 0%, #CBE8D2 100%)' },
+    { id: 'cafe', name: 'Kafe Cozy', bg: 'linear-gradient(180deg, #FBF2E9 0%, #E7CEB5 100%)' },
+    { id: 'galaxy', name: 'Galaksi', bg: 'linear-gradient(180deg, #1E1833 0%, #382B63 100%)' }
+  ];
+
+  function svgLogo(size = 40) {
+    return `<svg width="${size}" height="${size}" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="6" y="6" width="188" height="188" rx="46" fill="#FDF8EE"/>
+      <g transform="rotate(-7 100 92)">
+        <rect x="44" y="42" width="112" height="96" rx="22" fill="#FFFDF8" stroke="#3D2618" stroke-width="6.5"/>
+        <path d="M44 64C44 51.85 53.85 42 66 42H134C146.15 42 156 51.85 156 64V76H44V64Z" fill="#E6A979" stroke="#3D2618" stroke-width="6.5"/>
+        <rect x="66" y="28" width="12" height="26" rx="6" fill="#FDF8EE" stroke="#3D2618" stroke-width="5.5"/>
+        <rect x="94" y="26" width="12" height="26" rx="6" fill="#FDF8EE" stroke="#3D2618" stroke-width="5.5"/>
+        <rect x="122" y="28" width="12" height="26" rx="6" fill="#FDF8EE" stroke="#3D2618" stroke-width="5.5"/>
+        <path d="M76 105L93 121L128 88" stroke="#3D2618" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <g stroke="#FBB03B" stroke-width="6.5" stroke-linecap="round">
+        <line x1="160" y1="54" x2="174" y2="42"/>
+        <line x1="165" y1="70" x2="182" y2="66"/>
+        <line x1="162" y1="86" x2="176" y2="92"/>
+      </g>
+      <path d="M56 164C84 156 116 156 144 164" stroke="#FBB03B" stroke-width="6" stroke-linecap="round"/>
+    </svg>`;
+  }
+
+  function svgPet(type = 'cat', size = 64, acc = null, shape = null) {
+    const p = PET_TYPES.find(x => x.id === type) || PET_TYPES[0];
+    const u = typeof getUser === 'function' ? getUser() : null;
+    const activeAcc = acc !== null ? acc : (u ? (u.petAccessory || 'none') : 'none');
+    const activeShapeId = shape || (u ? (u.petShape || 'chubby') : 'chubby');
+    const sh = PET_SHAPES.find(s => s.id === activeShapeId) || PET_SHAPES[0];
+
+    // Detail ekor per jenis hewan
+    const tail = type === 'bunny'
+      ? `<circle cx="58" cy="68" r="6" fill="#FFFFFF" stroke="#3D2618" stroke-width="2.6"/>`
+      : type === 'fox'
+      ? `<path d="M54 67Q71 65 73 50Q63 51 55 61Z" fill="${p.color}" stroke="#3D2618" stroke-width="2.6" stroke-linejoin="round"/>
+         <path d="M67 52Q72 50 73 50Q71 57 65 59Z" fill="#FFF8F0"/>`
+      : type === 'cat'
+      ? `<path d="M55 68Q70 67 68 54Q66 49 62 52" stroke="#3D2618" stroke-width="6.5" stroke-linecap="round" fill="none"/>
+         <path d="M55 68Q70 67 68 54Q66 49 62 52" stroke="${p.color}" stroke-width="3" stroke-linecap="round" fill="none"/>`
+      : type === 'dog'
+      ? `<path d="M56 67Q67 62 66 55" stroke="#3D2618" stroke-width="6" stroke-linecap="round" fill="none"/>
+         <path d="M56 67Q67 62 66 55" stroke="${p.ear}" stroke-width="2.8" stroke-linecap="round" fill="none"/>`
+      : type === 'bear' || type === 'panda'
+      ? `<circle cx="56" cy="69" r="4.5" fill="${p.ear}" stroke="#3D2618" stroke-width="2.2"/>`
+      : '';
+
+    // Detail telinga per jenis hewan
+    const ears = type === 'bunny'
+      ? `<ellipse cx="27" cy="14" rx="7" ry="13.5" transform="rotate(-8 27 14)" fill="${p.color}" stroke="#3D2618" stroke-width="2.8"/>
+         <ellipse cx="53" cy="14" rx="7" ry="13.5" transform="rotate(8 53 14)" fill="${p.color}" stroke="#3D2618" stroke-width="2.8"/>
+         <ellipse cx="27" cy="15" rx="3.5" ry="8" transform="rotate(-8 27 15)" fill="${p.ear}"/>
+         <ellipse cx="53" cy="15" rx="3.5" ry="8" transform="rotate(8 53 15)" fill="${p.ear}"/>`
+      : type === 'bear' || type === 'panda'
+      ? `<circle cx="21" cy="21" r="8.8" fill="${p.ear}" stroke="#3D2618" stroke-width="2.8"/>
+         <circle cx="59" cy="21" r="8.8" fill="${p.ear}" stroke="#3D2618" stroke-width="2.8"/>
+         <circle cx="21" cy="21" r="4" fill="${type === 'panda' ? '#524D54' : '#E6B89C'}"/>
+         <circle cx="59" cy="21" r="4" fill="${type === 'panda' ? '#524D54' : '#E6B89C'}"/>`
+      : type === 'dog'
+      ? `<ellipse cx="17" cy="34" rx="7" ry="13" transform="rotate(20 17 34)" fill="${p.ear}" stroke="#3D2618" stroke-width="2.8"/>
+         <ellipse cx="63" cy="34" rx="7" ry="13" transform="rotate(-20 63 34)" fill="${p.ear}" stroke="#3D2618" stroke-width="2.8"/>`
+      : type === 'fox'
+      ? `<polygon points="15,30 22,7 37,22" fill="${p.color}" stroke="#3D2618" stroke-width="2.8" stroke-linejoin="round"/>
+         <polygon points="65,30 58,7 43,22" fill="${p.color}" stroke="#3D2618" stroke-width="2.8" stroke-linejoin="round"/>
+         <polygon points="20,22 23,11 31,19" fill="#FFF7EE"/>
+         <polygon points="60,22 57,11 49,19" fill="#FFF7EE"/>`
+      : `<polygon points="17,29 23,10 36,23" fill="${p.color}" stroke="#3D2618" stroke-width="2.8" stroke-linejoin="round"/>
+         <polygon points="63,29 57,10 44,23" fill="${p.color}" stroke="#3D2618" stroke-width="2.8" stroke-linejoin="round"/>
+         <polygon points="21,23 24,15 31,21" fill="#FFD1DC"/>
+         <polygon points="59,23 56,15 49,21" fill="#FFD1DC"/>`;
+
+    // Corak wajah khusus (panda / rubah / kucing)
+    const facePatch = type === 'panda'
+      ? `<ellipse cx="30" cy="35" rx="6.6" ry="5.2" transform="rotate(-12 30 35)" fill="#2D2A2E"/>
+         <ellipse cx="50" cy="35" rx="6.6" ry="5.2" transform="rotate(12 50 35)" fill="#2D2A2E"/>`
+      : type === 'fox'
+      ? `<path d="M18 42Q40 53 62 42Q60 58 40 59Q20 58 18 42Z" fill="#FFF8F0" opacity="0.95"/>`
+      : type === 'cat'
+      ? `<path d="M35 22L40 27L45 22" stroke="#C98249" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.7"/>
+         <line x1="16" y1="39" x2="23" y2="40" stroke="#3D2618" stroke-width="1.5" stroke-linecap="round" opacity="0.45"/>
+         <line x1="15" y1="43" x2="22" y2="43" stroke="#3D2618" stroke-width="1.5" stroke-linecap="round" opacity="0.45"/>
+         <line x1="64" y1="39" x2="57" y2="40" stroke="#3D2618" stroke-width="1.5" stroke-linecap="round" opacity="0.45"/>
+         <line x1="65" y1="43" x2="58" y2="43" stroke="#3D2618" stroke-width="1.5" stroke-linecap="round" opacity="0.45"/>`
+      : `<ellipse cx="40" cy="45" rx="10" ry="6" fill="#FFFDF8" opacity="0.65"/>`;
+
+    // Aksesori lucu
+    const accessorySvg = activeAcc === 'bow'
+      ? `<g transform="translate(26,17) rotate(-14)">
+           <ellipse cx="-6" cy="0" rx="6" ry="4" fill="#FF7AA2" stroke="#3D2618" stroke-width="2"/>
+           <ellipse cx="6" cy="0" rx="6" ry="4" fill="#FF7AA2" stroke="#3D2618" stroke-width="2"/>
+           <circle cx="0" cy="0" r="3" fill="#FFD1DC" stroke="#3D2618" stroke-width="1.8"/>
+         </g>`
+      : activeAcc === 'crown'
+      ? `<path d="M28 21L31 10L40 16L49 10L52 21Z" fill="#FBB03B" stroke="#3D2618" stroke-width="2.2" stroke-linejoin="round"/>
+         <circle cx="31" cy="9" r="1.9" fill="#FF7AA2"/>
+         <circle cx="40" cy="14.5" r="1.9" fill="#5CC2E6"/>
+         <circle cx="49" cy="9" r="1.9" fill="#FF7AA2"/>`
+      : activeAcc === 'glasses'
+      ? `<g stroke="#3D2618" stroke-width="2.2" fill="rgba(92,194,230,0.22)">
+           <rect x="22" y="29" width="15" height="10.5" rx="4"/>
+           <rect x="43" y="29" width="15" height="10.5" rx="4"/>
+           <line x1="37" y1="34" x2="43" y2="34"/>
+         </g>`
+      : activeAcc === 'flower'
+      ? `<g transform="translate(56,21)">
+           <circle cx="0" cy="-4.5" r="3.6" fill="#FFB3C6"/>
+           <circle cx="4.5" cy="0" r="3.6" fill="#FFB3C6"/>
+           <circle cx="0" cy="4.5" r="3.6" fill="#FFB3C6"/>
+           <circle cx="-4.5" cy="0" r="3.6" fill="#FFB3C6"/>
+           <circle cx="0" cy="0" r="2.8" fill="#FBB03B" stroke="#3D2618" stroke-width="1.2"/>
+         </g>`
+      : activeAcc === 'scarf'
+      ? `<path d="M24 52Q40 60 56 52L54 59Q40 65 26 59Z" fill="#E0648B" stroke="#3D2618" stroke-width="2.2" stroke-linejoin="round"/>
+         <path d="M45 57L51 69L43 68L40 58Z" fill="#E0648B" stroke="#3D2618" stroke-width="2" stroke-linejoin="round"/>`
+      : activeAcc === 'hat'
+      ? `<g transform="translate(40,15)">
+           <ellipse cx="0" cy="5" rx="16" ry="3.8" fill="#3D2618"/>
+           <rect x="-9.5" y="-9" width="19" height="14" rx="3" fill="#4A3628" stroke="#3D2618" stroke-width="2"/>
+           <rect x="-9.5" y="-1" width="19" height="4" fill="#FBB03B"/>
+         </g>`
+      : activeAcc === 'beret'
+      ? `<path d="M22 24Q36 7 58 20Q50 28 22 24Z" fill="#D94359" stroke="#3D2618" stroke-width="2.2" stroke-linejoin="round"/>
+         <path d="M40 13L43 7" stroke="#3D2618" stroke-width="2.2" stroke-linecap="round"/>`
+      : activeAcc === 'headphones'
+      ? `<path d="M16 38C16 19 64 19 64 38" stroke="#3D2618" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+         <rect x="11" y="33" width="8.5" height="14" rx="4" fill="#7B93F5" stroke="#3D2618" stroke-width="2.2"/>
+         <rect x="60.5" y="33" width="8.5" height="14" rx="4" fill="#7B93F5" stroke="#3D2618" stroke-width="2.2"/>`
+      : activeAcc === 'sprout'
+      ? `<path d="M40 20V11M40 13Q31 6 29 13Q35 16 40 13ZM40 13Q49 6 51 13Q45 16 40 13Z" stroke="#2E9E6B" fill="#62CFA6" stroke-width="2" stroke-linejoin="round"/>`
+      : activeAcc === 'halo'
+      ? `<ellipse cx="40" cy="8" rx="14" ry="3.8" stroke="#FBB03B" stroke-width="2.8" fill="none"/>`
+      : '';
+
+    const headCy = Math.max(36, sh.cy - 6);
+    const bodyRx = activeShapeId === 'mochi' ? 19 : activeShapeId === 'chubby' ? 18 : 15;
+    const eyeColor = type === 'panda' ? '#FFFFFF' : '#3D2618';
+    const bodyFill = type === 'panda' ? '#2D2A2E' : p.color;
+    const bellyFill = type === 'panda' ? '#FFFFFF' : '#FFFDF8';
+
+    return `<svg width="${size}" height="${size}" viewBox="0 0 80 86" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Bayangan lembut -->
+      <ellipse cx="40" cy="79" rx="22" ry="5" fill="#3D2618" opacity="0.14"/>
+      ${tail}
+      <!-- Kaki kecil -->
+      <ellipse cx="32" cy="76" rx="6" ry="4.5" fill="${type === 'panda' ? '#2D2A2E' : p.ear}" stroke="#3D2618" stroke-width="2.4"/>
+      <ellipse cx="48" cy="76" rx="6" ry="4.5" fill="${type === 'panda' ? '#2D2A2E' : p.ear}" stroke="#3D2618" stroke-width="2.4"/>
+      <!-- Badan mungil -->
+      <ellipse cx="40" cy="65" rx="${bodyRx}" ry="14" fill="${bodyFill}" stroke="#3D2618" stroke-width="2.8"/>
+      <!-- Perut lembut -->
+      <ellipse cx="40" cy="66" rx="${Math.round(bodyRx * 0.6)}" ry="9" fill="${bellyFill}" opacity="0.9"/>
+      <!-- Tangan mungil -->
+      <ellipse cx="${40 - bodyRx + 2}" cy="62" rx="4.5" ry="7" transform="rotate(24 ${40 - bodyRx + 2} 62)" fill="${bodyFill}" stroke="#3D2618" stroke-width="2.4"/>
+      <ellipse cx="${40 + bodyRx - 2}" cy="62" rx="4.5" ry="7" transform="rotate(-24 ${40 + bodyRx - 2} 62)" fill="${bodyFill}" stroke="#3D2618" stroke-width="2.4"/>
+      ${ears}
+      <!-- Kepala bulat dengan bentuk yang bisa dipilih -->
+      <ellipse cx="40" cy="${headCy}" rx="${Math.max(21, sh.rx - 2)}" ry="${Math.max(18, sh.ry - 3)}" fill="${p.color}" stroke="#3D2618" stroke-width="2.9"/>
+      <!-- Kilau kepala -->
+      <ellipse cx="30" cy="${headCy - 12}" rx="6.5" ry="2.8" transform="rotate(-18 30 ${headCy - 12})" fill="#FFFFFF" opacity="0.45"/>
+      ${facePatch}
+      <!-- Mata berkilau -->
+      <circle cx="30" cy="35" r="3.4" fill="${eyeColor}"/>
+      <circle cx="50" cy="35" r="3.4" fill="${eyeColor}"/>
+      <circle cx="28.9" cy="33.9" r="1.1" fill="${type === 'panda' ? '#2D2A2E' : '#FFFFFF'}"/>
+      <circle cx="48.9" cy="33.9" r="1.1" fill="${type === 'panda' ? '#2D2A2E' : '#FFFFFF'}"/>
+      <!-- Pipi merona -->
+      <ellipse cx="21" cy="41.5" rx="4.2" ry="2.6" fill="${p.cheek}" opacity="0.58"/>
+      <ellipse cx="59" cy="41.5" rx="4.2" ry="2.6" fill="${p.cheek}" opacity="0.58"/>
+      <!-- Hidung & senyum mungil -->
+      <path d="M35.5 42.5Q40 47.5 44.5 42.5" stroke="#3D2618" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+      <ellipse cx="40" cy="40" rx="2.5" ry="1.9" fill="#3D2618"/>
+      ${accessorySvg}
+    </svg>`;
+  }
+
+  function svgMood(id, size = 26) {
+    const m = MOODS.find(x => x.id === id) || MOODS[2];
+    const mouths = {
+      amazing: '<path d="M9 15C10 19 16 19 17 15Z" fill="#3D2618"/>',
+      great: '<path d="M9 15Q13 19.5 17 15" stroke="#3D2618" stroke-width="2" stroke-linecap="round" fill="none"/>',
+      good: '<path d="M9.5 15.5Q13 18 16.5 15.5" stroke="#3D2618" stroke-width="2" stroke-linecap="round" fill="none"/>',
+      normal: '<line x1="9.5" y1="16" x2="16.5" y2="16" stroke="#3D2618" stroke-width="2" stroke-linecap="round"/>',
+      bad: '<path d="M9.5 17Q13 14.5 16.5 17" stroke="#3D2618" stroke-width="2" stroke-linecap="round" fill="none"/>',
+      terrible: '<path d="M9.5 17.5Q13 14 16.5 17.5" stroke="#3D2618" stroke-width="2" stroke-linecap="round" fill="none"/><circle cx="9.5" cy="13.5" r="1.3" fill="#38BDF8"/>',
+      angry: '<path d="M8.5 9.5L11.5 11M17.5 9.5L14.5 11" stroke="#3D2618" stroke-width="1.8" stroke-linecap="round"/><path d="M10 17Q13 14.8 16 17" stroke="#3D2618" stroke-width="2" stroke-linecap="round" fill="none"/>'
+    };
+    return `<svg width="${size}" height="${size}" viewBox="0 0 26 26" fill="none">
+      <circle cx="13" cy="13" r="11" fill="${m.color}" fill-opacity="0.22" stroke="${m.color}" stroke-width="2"/>
+      <circle cx="9.5" cy="11.5" r="1.4" fill="#3D2618"/>
+      <circle cx="16.5" cy="11.5" r="1.4" fill="#3D2618"/>
+      ${mouths[id] || mouths.good}
+    </svg>`;
+  }
+
+  function svgIcon(name, size = 20) {
+    const paths = {
+      home: '<path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+      cal: '<rect x="3" y="4.5" width="18" height="16.5" rx="3.5" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+      plus: '<path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>',
+      insights: '<rect x="3" y="12" width="4.5" height="8" rx="1.5" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.8"/><rect x="9.75" y="7" width="4.5" height="13" rx="1.5" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.8"/><rect x="16.5" y="4" width="4.5" height="16" rx="1.5" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.8"/>',
+      user: '<circle cx="12" cy="8" r="4" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="2"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+      pen: '<path d="M15.5 4.5l4 4L8 20H4v-4L15.5 4.5z" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+      trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+      check: '<path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
+      sun: '<circle cx="12" cy="12" r="4.5" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+      moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+      refresh: '<path d="M4 12a8 8 0 0 1 13.7-5.7L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.7L4 15.5M4 20v-4.5h4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+      clock: '<circle cx="12" cy="12" r="8.5" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="2"/><path d="M12 7.5v5l3.2 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+      flame: '<path d="M12 3c1.5 3.5 5 5.2 5 9.5a5 5 0 1 1-10 0c0-2.4 1.3-4.2 2.5-5.6.2 1.8 1.3 2.8 1.3 2.8C10.5 7 11.2 4.8 12 3z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+      camera: '<path d="M4 8.5h3l1.5-2.5h7L17 8.5h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="14" r="3.5" stroke="currentColor" stroke-width="2"/>',
+      sparkles: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+      settings: '<circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+      gift: '<rect x="3" y="9" width="18" height="11" rx="2" fill="currentColor" fill-opacity="0.15" stroke="currentColor" stroke-width="2"/><path d="M3 13h18M12 9v11" stroke="currentColor" stroke-width="2"/>',
+      close: '<path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>'
+    };
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">${paths[name] || paths.sparkles}</svg>`;
+  }
+
+  /* ============================================================
+     4. STATE, STORAGE & HELPERS
+     ============================================================ */
+  const STORAGE_KEY = 'lifely_rivstudio_state_v4';
+  const uid = (p = 'id') => `${p}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+  const todayStr = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+  const escapeHtml = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+
+  function createEmptyUser(overrides = {}) {
+    return {
+      id: uid('u'),
+      name: overrides.name || 'Sahabat',
+      gender: overrides.gender || 'Tidak disebutkan',
+      age: overrides.age || '',
+      avatarType: overrides.avatarType || 'emoji',
+      avatarImage: overrides.avatarImage || null,
+      avatarEmoji: overrides.avatarEmoji || '😊',
+      petType: overrides.petType || 'cat',
+      petName: overrides.petName || 'Mochi',
+      petShape: overrides.petShape || 'chubby',
+      petAccessory: overrides.petAccessory || 'none',
+      roomEnv: 'cozy',
+      roomDecor: ['bookshelf', 'fern', 'lights'],
+      xp: 0,
+      freezes: 2,
+      streak: 0,
+      longestStreak: 0,
+      showRoamingPet: true,
+      onboarded: false,
+      tourDone: false,
+      theme: 'teddy',
+      mode: 'light',
+      lang: 'id',
+      anim: 'full',
+      notifStyle: 'gentle',
+      categories: [...DEFAULT_CATEGORIES],
+      habits: [],
+      habitLogs: {}, // { [date]: { [habitId]: { val, slots, done, target, type } } }
+      tasks: [], // NO priority/intensity! Uses startTime, endTime, durationValue, durationUnit, notes, subtasks
+      goals: [],
+      journals: {}, // { [date]: { mood, text, tags, music, location } }
+      moods: {}, // { [date]: moodId }
+      unlockedAchievements: []
+    };
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.users) && parsed.users.length) return parsed;
+      }
+    } catch (e) {}
+    const u = createEmptyUser();
+    return { activeUserId: u.id, users: [u] };
+  }
+
+  let STATE = loadState();
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE));
+      return true;
+    } catch (e) {
+      toast('Penyimpanan browser penuh. Coba hapus foto berukuran besar atau gunakan emoji.', 4000);
+      return false;
+    }
+  }
+  const getUser = () => STATE.users.find(u => u.id === STATE.activeUserId) || STATE.users[0];
+  window.getUser = getUser;
+  const t = k => {
+    const lang = getUser().lang || 'id';
+    return (I18N[lang] && I18N[lang][k] !== undefined) ? I18N[lang][k] : (I18N.id[k] ?? k);
+  };
+
+  function getLevelInfo(xp) {
+    const level = Math.floor(xp / 100) + 1;
+    const cur = xp % 100;
+    const titles = [
+      [1,'Pemula Hangat'],[5,'Mulai Konsisten'],[10,'Penjaga Ritme'],[20,'Pembangun Kebiasaan'],[35,'Inspirasi Harian'],[50,'Master Kehidupan']
+    ];
+    let title = titles[0][1];
+    for (const [lv, name] of titles) if (level >= lv) title = name;
+    return { level, cur, needed: 100, title };
+  }
+
+  function renderAvatarHtml(user, size = 40) {
+    const u = user || getUser();
+    if (u.avatarType === 'image' && u.avatarImage) {
+      return `<div class="avatar-circle" style="width:${size}px;height:${size}px;"><img src="${u.avatarImage}" alt="${escapeHtml(u.name)}" onerror="this.remove();this.parentNode.textContent='${escapeHtml(u.avatarEmoji || '😊')}'"/></div>`;
+    }
+    return `<div class="avatar-circle" style="width:${size}px;height:${size}px;font-size:${Math.round(size * 0.52)}px;">${escapeHtml(u.avatarEmoji || '😊')}</div>`;
+  }
+
+  /* ============================================================
+     5. IMAGE UPLOAD -> RESIZE & CENTER-CROP TO 256x256 JPEG/WebP
+     ============================================================ */
+  function processAvatarFile(file, callback) {
+    if (!file || !file.type.startsWith('image/')) {
+      toast('Pilih file gambar yang valid (JPG, PNG, WebP).');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        const size = 256;
+        const c = document.createElement('canvas');
+        c.width = size; c.height = size;
+        const ctx = c.getContext('2d');
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+        let dataUrl = '';
+        try { dataUrl = c.toDataURL('image/webp', 0.82); } catch (e) {}
+        if (!dataUrl || !dataUrl.startsWith('data:image/webp')) {
+          dataUrl = c.toDataURL('image/jpeg', 0.82);
+        }
+        callback(dataUrl);
+      };
+      img.onerror = () => toast('Gagal membaca gambar. Coba file lain.');
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  /* ============================================================
+     6. NATURAL LANGUAGE PARSER (INDONESIAN & ENGLISH)
+     ============================================================ */
+  function parseSimpleNotes(text) {
+    const lines = String(text || '').split('\n').map(l => l.trim()).filter(Boolean);
+    return lines.map(line => {
+      let rest = line;
+      let emoji = '✨';
+      let type = 'checkbox';
+      let target = 1;
+      let unit = 'kali';
+      let time = '';
+      let days = [0,1,2,3,4,5,6];
+      let category = 'Pribadi';
+
+      // Extract leading emoji if any
+      const low = line.toLowerCase();
+      if (/air|minum|water|drink/.test(low)) { emoji = '💧'; category = 'Kesehatan'; unit = 'gelas'; type = 'counter'; }
+      else if (/baca|read|buku|book/.test(low)) { emoji = '📚'; category = 'Membaca'; unit = 'menit'; type = 'timer'; }
+      else if (/gym|workout|olahraga|lari|run|push/.test(low)) { emoji = '🏋️'; category = 'Olahraga'; unit = 'menit'; type = 'timer'; }
+      else if (/jerman|german|belajar|study|english/.test(low)) { emoji = '📖'; category = 'Belajar'; unit = 'menit'; type = 'timer'; }
+      else if (/skin|cuci muka|skincare/.test(low)) { emoji = '🧴'; category = 'Pribadi'; unit = 'kali'; type = 'checkbox'; }
+      else if (/meditasi|yoga|napas|sholat|doa/.test(low)) { emoji = '🧘'; category = 'Wellness'; unit = 'menit'; type = 'timer'; }
+      else if (/tidur|sleep/.test(low)) { emoji = '😴'; category = 'Kesehatan'; unit = 'jam'; type = 'time'; }
+
+      // Time HH:MM
+      const tm = rest.match(/(?:pukul|jam|at)?\s*(\d{1,2}[:.]\d{2})/i);
+      if (tm) {
+        const [h, m] = tm[1].replace('.', ':').split(':');
+        time = `${h.padStart(2,'0')}:${m.padStart(2,'0')}`;
+        rest = rest.replace(tm[0], ' ');
+      }
+
+      // Days
+      const dayMap = { minggu:0, min:0, sun:0, senin:1, sen:1, mon:1, selasa:2, sel:2, tue:2, rabu:3, rab:3, wed:3, kamis:4, kam:4, thu:4, jumat:5, jum:5, fri:5, sabtu:6, sab:6, sat:6 };
+      if (/setiap hari|tiap hari|every day|daily|sehari/.test(low)) {
+        days = [0,1,2,3,4,5,6];
+        rest = rest.replace(/setiap hari|tiap hari|every day|daily|sehari/gi, ' ');
+      } else if (/weekend|akhir pekan/.test(low)) {
+        days = [0,6];
+        rest = rest.replace(/weekend|akhir pekan/gi, ' ');
+      } else if (/weekday|hari kerja/.test(low)) {
+        days = [1,2,3,4,5];
+        rest = rest.replace(/weekday|hari kerja/gi, ' ');
+      } else {
+        const found = [];
+        Object.keys(dayMap).forEach(k => {
+          if (new RegExp(`\\b${k}\\b`, 'i').test(low)) {
+            if (!found.includes(dayMap[k])) found.push(dayMap[k]);
+            rest = rest.replace(new RegExp(`\\b${k}\\b`, 'gi'), ' ');
+          }
+        });
+        if (found.length) days = found.sort();
+      }
+
+      // Duration / count
+      const dm = rest.match(/(\d+)\s*(jam|hr|hour|menit|mnt|min|detik|dtk|sec|gelas|glass|x|kali|rep|halaman|page)/i);
+      if (dm) {
+        target = Math.max(1, parseInt(dm[1], 10));
+        const uRaw = dm[2].toLowerCase();
+        if (/jam|hr|hour/.test(uRaw)) { unit = 'jam'; type = 'timer'; }
+        else if (/menit|mnt|min/.test(uRaw)) { unit = 'menit'; type = 'timer'; }
+        else if (/detik|dtk|sec/.test(uRaw)) { unit = 'detik'; type = 'timer'; }
+        else if (/gelas|glass/.test(uRaw)) { unit = 'gelas'; type = 'counter'; }
+        else if (/x|kali/.test(uRaw)) { unit = 'kali'; type = 'checkbox'; }
+        else if (/rep/.test(uRaw)) { unit = 'reps'; type = 'quantity'; }
+        else if (/halaman|page/.test(uRaw)) { unit = 'halaman'; type = 'quantity'; }
+        rest = rest.replace(dm[0], ' ');
+      }
+
+      const name = rest.replace(/\s+/g, ' ').replace(/^[,\-–\s]+|[,\-–\s]+$/g, '').trim() || line;
+      return {
+        id: uid('ph'),
+        name, emoji, color: HABIT_COLORS[Math.floor(Math.random() * HABIT_COLORS.length)],
+        category, type, target, unit, days, reminder: time, difficulty: 'normal', notes: '', archived: false
+      };
+    });
+  }
+
+  /* ============================================================
+     7. AI NOTE ENGINE (PERSONALIZED BY NAME, AGE, PET, PROGRESS)
+     ============================================================ */
+  let aiNoteIdx = 0;
+  function getAiNote() {
+    const u = getUser();
+    const { done, total } = getTodayProgress();
+    const pet = u.petName || 'Mochi';
+    const name = u.name || 'Sahabat';
+    const ageNum = parseInt(u.age, 10) || 0;
+    const ageHint = ageNum > 0 && ageNum <= 22 ? 'Masa muda adalah waktu terbaik untuk membangun kebiasaan baik sedikit demi sedikit.'
+      : ageNum >= 35 ? 'Keseimbangan antara kesehatan, istirahat, dan rutinitas kecil sangat berarti.'
+      : 'Langkah kecil yang konsisten selalu mengalahkan target besar yang menakutkan.';
+    const lang = u.lang || 'id';
+    const notes = {
+      id: [
+        `Hai ${name}! ${pet} bilang hari ini ${done}/${total} kebiasaan sudah jalan. ${ageHint}`,
+        done === total && total > 0 ? `Luar biasa ${name}! Semua kebiasaan hari ini beres. ${pet} ikut melompat bahagia!` : `Pelan-pelan saja ya, ${name}. Satu centang kecil pun tetap progres yang nyata.`,
+        `${name}, jangan lupa minum air dan tarik napas sebentar. ${pet} menemanimu dari pojok layar.`,
+        `Tips untukmu, ${name}: kerjakan kebiasaan paling ringan dulu agar semangat langsung naik!`
+      ],
+      en: [
+        `Hi ${name}! ${pet} noticed ${done}/${total} habits done today. Keep showing up gently!`,
+        done === total && total > 0 ? `Amazing work, ${name}! Everything today is complete. ${pet} is celebrating!` : `Small steps still count, ${name}. Progress over perfection always.`,
+        `Take a calm breath and hydrate, ${name}. ${pet} is cheering you on!`,
+        `Tip for today, ${name}: knock out your easiest habit first for instant momentum.`
+      ],
+      ar: [
+        `مرحبًا ${name}! ${pet} سعيد بإنجازك ${done}/${total} اليوم. استمر بهدوء ولطف.`,
+        `الخطوات الصغيرة لها قيمة كبيرة يا ${name}. ${pet} يشجعك دائمًا!`,
+        `لا تنس شرب الماء وأخذ نفس عميق يا ${name}.`
+      ]
+    };
+    const pool = notes[lang] || notes.id;
+    return pool[aiNoteIdx % pool.length];
+  }
+
+  /* ============================================================
+     8. APP UI STATE
+     ============================================================ */
+  let currentView = 'home'; // home | calendar | insights | profile
+  let selectedCalDate = todayStr();
+  let calMonthOffset = 0;
+  let calViewMode = 'month';
+  let habitFilterCat = 'ALL';
+  let habitDayFilter = 'today'; // today | all
+  let habitSearch = '';
+  let taskFormExpanded = false;
+  let activeTimers = {}; // habitId -> { running, sec, interval }
+  let tourIndex = 0;
+  let obStep = 1;
+  let obDraft = {
+    name: '', gender: 'Tidak disebutkan', age: '',
+    avatarType: 'emoji', avatarImage: null, avatarEmoji: '😊',
+    petType: 'cat', petName: 'Mochi', theme: 'teddy', lang: 'id',
+    habits: [],
+    parsedPreview: []
+  };
+
+  /* ============================================================
+     9. TOAST, CONFETTI & XP / ACHIEVEMENTS
+     ============================================================ */
+  function toast(msg, ms = 2600) {
+    const c = document.getElementById('toast-container');
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = msg;
+    c.appendChild(el);
+    setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateY(-8px)'; setTimeout(() => el.remove(), 220); }, ms);
+  }
+
+  function spawnConfetti(x, y) {
+    const u = getUser();
+    if (u.anim === 'battery') return;
+    const layer = document.getElementById('confetti-layer');
+    const syms = ['✨','💗','⭐','🎉','🌸','💫'];
+    const cx = x ?? window.innerWidth / 2;
+    const cy = y ?? window.innerHeight / 3;
+    const count = u.anim === 'reduced' ? 6 : 14;
+    for (let i = 0; i < count; i++) {
+      const p = document.createElement('div');
+      p.className = 'confetti-p';
+      p.textContent = syms[i % syms.length];
+      const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+      const dist = 60 + Math.random() * 90;
+      p.style.left = `${cx}px`; p.style.top = `${cy}px`;
+      p.style.setProperty('--dx', `${Math.cos(ang) * dist}px`);
+      p.style.setProperty('--dy', `${Math.sin(ang) * dist - 30}px`);
+      p.style.setProperty('--rot', `${Math.random() * 300 - 150}deg`);
+      layer.appendChild(p);
+      setTimeout(() => p.remove(), 1150);
+    }
+  }
+
+  function petReact(msg) {
+    const rp = document.getElementById('roaming-pet');
+    if (rp && rp.style.display !== 'none') {
+      const b = rp.querySelector('.pet-bubble');
+      const s = rp.querySelector('svg');
+      if (b && msg) b.textContent = msg;
+      if (s) { s.classList.remove('pet-happy'); void s.offsetWidth; s.classList.add('pet-happy'); }
+    }
+  }
+  window.petReact = petReact;
+
+  function grantXP(delta) {
+    const u = getUser();
+    const beforeLv = getLevelInfo(u.xp).level;
+    u.xp = Math.max(0, (u.xp || 0) + delta);
+    const afterLv = getLevelInfo(u.xp).level;
+    if (afterLv > beforeLv) {
+      spawnConfetti();
+      toast(`✨ LEVEL UP! Level ${afterLv}`, 3400);
+      petReact(`Hore! Level ${afterLv}!`);
+    }
+    checkAchievements();
+  }
+
+  const ACHIEVEMENTS = [
+    { id: 'first', icon: '🌱', title: 'Langkah Pertama', desc: 'Selesaikan 1 kebiasaan', check: u => Object.values(u.habitLogs).some(day => Object.values(day).some(l => l.done)) },
+    { id: 'xp100', icon: '⚡', title: 'Pemburu XP', desc: 'Raih 100 XP pertama', check: u => u.xp >= 100 },
+    { id: 'xp500', icon: '🏆', title: 'Konsisten Hebat', desc: 'Raih 500 XP', check: u => u.xp >= 500 },
+    { id: 'task5', icon: '✅', title: 'Penakluk Tugas', desc: 'Selesaikan 5 tugas harian', check: u => u.tasks.filter(x => x.done).length >= 5 },
+    { id: 'hab5', icon: '📚', title: 'Kolektor Rutinitas', desc: 'Miliki 5 kebiasaan aktif', check: u => u.habits.filter(h => !h.archived).length >= 5 },
+    { id: 'mood3', icon: '😊', title: 'Peka Perasaan', desc: 'Catat mood 3 kali', check: u => Object.keys(u.moods || {}).length >= 3 }
+  ];
+
+  function checkAchievements() {
+    const u = getUser();
+    u.unlockedAchievements = u.unlockedAchievements || [];
+    ACHIEVEMENTS.forEach(a => {
+      if (!u.unlockedAchievements.includes(a.id) && a.check(u)) {
+        u.unlockedAchievements.push(a.id);
+        toast(`🏆 Pencapaian Baru: ${a.title}!`, 3200);
+      }
+    });
+  }
+
+  /* ============================================================
+     10. HABIT PROGRESS & INTERACTIONS (ALL 8 TYPES + 1-BY-1 UNDO)
+     ============================================================ */
+  function isHabitScheduled(h, dateStr) {
+    if (h.archived) return false;
+    const d = new Date(`${dateStr}T00:00:00`);
+    const dow = d.getDay();
+    return !Array.isArray(h.days) || h.days.includes(dow);
+  }
+
+  function getHabitLog(h, dateStr = todayStr()) {
+    const u = getUser();
+    u.habitLogs = u.habitLogs || {};
+    u.habitLogs[dateStr] = u.habitLogs[dateStr] || {};
+    const existing = u.habitLogs[dateStr][h.id];
+    const target = Math.max(1, Number(h.target) || 1);
+    if (!existing) {
+      return {
+        val: 0,
+        slots: Array(target).fill(false),
+        done: false,
+        target,
+        type: h.type
+      };
+    }
+    if (!Array.isArray(existing.slots) || existing.slots.length !== target) {
+      const s = Array(target).fill(false);
+      for (let i = 0; i < Math.min(target, existing.val || 0); i++) s[i] = true;
+      existing.slots = s;
+    }
+    return existing;
+  }
+
+  function saveHabitLog(h, log, dateStr = todayStr(), ev = null) {
+    const u = getUser();
+    const prev = getHabitLog(h, dateStr);
+    const wasDone = !!prev.done;
+    const target = Math.max(1, Number(h.target) || 1);
+    const nextDone = h.type === 'checkbox'
+      ? (target > 1 ? log.slots.filter(Boolean).length >= target : !!log.done)
+      : h.type === 'yesno' ? log.val === 1
+      : h.type === 'time' ? !!log.timeLogged
+      : log.val >= target;
+    log.done = nextDone;
+    log.target = target;
+    u.habitLogs[dateStr][h.id] = log;
+
+    if (!wasDone && nextDone) {
+      grantXP(h.difficulty === 'hard' ? 20 : 10);
+      spawnConfetti(ev?.clientX, ev?.clientY);
+      petReact(`${u.petName}: Mantap! +10 XP`);
+      toast(`+10 XP • ${h.name}`);
+    } else if (wasDone && !nextDone) {
+      grantXP(h.difficulty === 'hard' ? -20 : -10);
+      toast(`${t('undo')} • ${h.name}`);
+    }
+    recalcStreak();
+    saveState();
+    renderMain();
+  }
+
+  function recalcStreak() {
+    const u = getUser();
+    let streak = 0;
+    const cur = new Date();
+    for (let i = 0; i < 365; i++) {
+      const ds = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}-${String(cur.getDate()).padStart(2, '0')}`;
+      const logs = u.habitLogs[ds] || {};
+      const anyDone = Object.values(logs).some(l => l.done);
+      if (anyDone) streak++;
+      else if (i > 0) break;
+      cur.setDate(cur.getDate() - 1);
+    }
+    u.streak = streak;
+    u.longestStreak = Math.max(u.longestStreak || 0, streak);
+  }
+
+  function getTodayProgress(dateStr = todayStr()) {
+    const u = getUser();
+    const list = u.habits.filter(h => isHabitScheduled(h, dateStr));
+    const done = list.filter(h => getHabitLog(h, dateStr).done).length;
+    const total = list.length;
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    return { done, total, pct, list };
+  }
+
+  function formatTaskDuration(task) {
+    const v = Number(task.durationValue);
+    if (!v || v <= 0) return '';
+    const u = task.durationUnit || 'menit';
+    const label = u === 'jam' ? t('hr') : u === 'detik' ? t('sec') : t('min');
+    return `${v} ${label}`;
+  }
+  function formatTaskTime(task) {
+    if (task.startTime && task.endTime) return `${task.startTime}–${task.endTime}`;
+    return task.startTime || task.endTime || '';
+  }
+
+  /* ============================================================
+     11. DEMO DATA (NO PRIORITY/INTENSITY ON TASKS!)
+     ============================================================ */
+  function loadDemoData(u) {
+    u.habits = [
+      { id: uid('h'), name: 'Minum Air Putih', emoji: '💧', color: '#257AA6', category: 'Kesehatan', type: 'counter', target: 8, unit: 'gelas', days: [0,1,2,3,4,5,6], reminder: '08:00', difficulty: 'normal', notes: '1 gelas setiap bangun tidur & sebelum makan', archived: false },
+      { id: uid('h'), name: 'Skincare & Vitamin', emoji: '🧴', color: '#E0648B', category: 'Pribadi', type: 'checkbox', target: 3, unit: 'kali', days: [0,1,2,3,4,5,6], reminder: '07:00', difficulty: 'normal', notes: 'Pagi, siang sunscreen, malam', archived: false },
+      { id: uid('h'), name: 'Baca Buku Santai', emoji: '📚', color: '#D98A4E', category: 'Membaca', type: 'timer', target: 20, unit: 'menit', days: [0,1,2,3,4,5,6], reminder: '20:30', difficulty: 'normal', notes: 'Minimal 1 bab sebelum tidur', archived: false },
+      { id: uid('h'), name: 'Olahraga Ringan', emoji: '🏋️', color: '#3D7A52', category: 'Olahraga', type: 'checkbox', target: 1, unit: 'kali', days: [1,3,5], reminder: '17:00', difficulty: 'hard', notes: 'Peregangan atau jalan cepat 30 menit', archived: false }
+    ];
+    const td = todayStr();
+    u.habitLogs[td] = {
+      [u.habits[0].id]: { val: 5, slots: [], done: false, target: 8, type: 'counter' },
+      [u.habits[1].id]: { val: 1, slots: [true, false, false], done: false, target: 3, type: 'checkbox' }
+    };
+    // STRICTLY NO priority / intensity fields!
+    u.tasks = [
+      { id: uid('t'), title: 'Belanja bulanan di pasar', date: td, startTime: '09:00', endTime: '10:30', durationValue: 90, durationUnit: 'menit', notes: 'Beli sayur, susu, dan buah; bawa tas belanja kain', category: 'Rumah', subtasks: [{ title: 'Cek isi kulkas', done: true }, { title: 'Beli beras & minyak', done: false }], done: false },
+      { id: uid('t'), title: 'Kirim catatan rapat ke tim', date: td, startTime: '14:00', endTime: '', durationValue: 30, durationUnit: 'menit', notes: 'Ringkas 3 poin penting saja', category: 'Kerja', subtasks: [], done: false }
+    ];
+    u.goals = [
+      { id: uid('g'), title: 'Baca 12 Buku Tahun Ini', emoji: '📚', current: 4, target: 12, deadline: '2026-12-31' },
+      { id: uid('g'), title: '50 Sesi Olahraga', emoji: '🏃', current: 18, target: 50, deadline: '2026-12-31' }
+    ];
+    u.moods[td] = 'great';
+    u.xp = 240;
+    u.streak = 5;
+    u.longestStreak = 7;
+  }
+
+  /* ============================================================
+     12. SPLASH & APP BOOTSTRAP
+     ============================================================ */
+  window.hideSplash = function() {
+    const s = document.getElementById('splash-screen');
+    if (s) s.classList.add('hidden');
+  };
+
+  function replaySplash() {
+    const s = document.getElementById('splash-screen');
+    if (!s) return;
+    s.classList.remove('hidden');
+    // Reset CSS animations
+    s.querySelectorAll('.splash-check,.splash-underline,.splash-rays,.splash-pen,.splash-brand').forEach(el => {
+      el.style.animation = 'none';
+      void el.offsetWidth;
+      el.style.animation = '';
+    });
+    setTimeout(hideSplash, 2850);
+  }
+
+  function applyUserEnvironment() {
+    const u = getUser();
+    applyTheme(u.theme || 'teddy', u.mode || 'light');
+    document.documentElement.lang = u.lang || 'id';
+    document.documentElement.dir = u.lang === 'ar' ? 'rtl' : 'ltr';
+    document.body.classList.toggle('no-anim', u.anim === 'battery');
+    document.body.classList.toggle('reduced-anim', u.anim === 'reduced');
+  }
+
+  function boot() {
+    applyUserEnvironment();
+    document.getElementById('splash-tagline').textContent = t('tagline');
+    document.getElementById('splash-skip-btn').textContent = t('skip');
+    setTimeout(hideSplash, 2850);
+
+    const u = getUser();
+    if (!u.onboarded) {
+      obDraft = {
+        name: '', gender: 'Tidak disebutkan', age: '',
+        avatarType: 'emoji', avatarImage: null, avatarEmoji: '😊',
+        petType: 'cat', petName: 'Mochi', theme: u.theme || 'teddy', lang: u.lang || 'id',
+        habits: [], parsedPreview: []
+      };
+      showOnboarding();
+    } else {
+      showMainApp();
+    }
+    initRoamingPetDrag();
+  }
+
+  /* ============================================================
+     13. REUSABLE AVATAR PICKER HTML & BINDING
+     ============================================================ */
+  function buildAvatarPickerHtml(prefix, stateObj) {
+    const cats = Object.keys(AVATAR_EMOJIS);
+    const activeTab = stateObj.avatarType === 'image' ? 'image' : 'emoji';
+    return `
+      <div class="avatar-picker-box" id="${prefix}-av-box">
+        <div class="avatar-picker-top">
+          <div id="${prefix}-av-preview">
+            ${stateObj.avatarType === 'image' && stateObj.avatarImage
+              ? `<div class="avatar-circle" style="width:68px;height:68px;"><img src="${stateObj.avatarImage}" alt="preview"/></div>`
+              : `<div class="avatar-circle" style="width:68px;height:68px;font-size:36px;">${escapeHtml(stateObj.avatarEmoji || '😊')}</div>`}
+          </div>
+          <div style="flex:1;min-width:170px;">
+            <strong style="font-size:13.5px;display:block;">${t('avatarLabel')}</strong>
+            <div class="avatar-tab-bar">
+              <button type="button" class="avatar-tab-btn ${activeTab === 'emoji' ? 'active' : ''}" data-avtab="emoji">${t('pickEmoji')}</button>
+              <button type="button" class="avatar-tab-btn ${activeTab === 'image' ? 'active' : ''}" data-avtab="image">${t('uploadPhoto')}</button>
+            </div>
+          </div>
+        </div>
+        <div id="${prefix}-av-panel-emoji" style="margin-top:12px;display:${activeTab === 'emoji' ? 'block' : 'none'};">
+          <div class="field" style="margin-bottom:8px;">
+            <input type="text" class="input" id="${prefix}-av-emoji-input" value="${escapeHtml(stateObj.avatarEmoji || '😊')}" placeholder="Ketik atau tempel emoji apa saja..." maxlength="8" style="font-size:20px;text-align:center;width:110px;padding:8px;"/>
+          </div>
+          <div class="emoji-grid">
+            ${cats.flatMap(c => AVATAR_EMOJIS[c]).map(em => `<button type="button" class="emoji-opt ${stateObj.avatarEmoji === em ? 'selected' : ''}" data-avemoji="${em}">${em}</button>`).join('')}
+          </div>
+        </div>
+        <div id="${prefix}-av-panel-image" style="margin-top:12px;display:${activeTab === 'image' ? 'flex' : 'none'};gap:8px;flex-wrap:wrap;align-items:center;">
+          <input type="file" id="${prefix}-av-file" accept="image/*" style="display:none;"/>
+          <button type="button" class="btn btn-primary btn-sm" id="${prefix}-av-upload-btn">${svgIcon('camera',16)} ${stateObj.avatarImage ? t('changePhoto') : t('uploadPhoto')}</button>
+          ${stateObj.avatarImage ? `<button type="button" class="btn btn-danger btn-sm" id="${prefix}-av-remove-btn">${t('removePhoto')}</button>` : ''}
+          <span style="font-size:11.5px;color:var(--text-muted);">Otomatis dipotong kotak 256×256 & disimpan aman offline.</span>
+        </div>
+      </div>
+    `;
+  }
+
+  function bindAvatarPicker(prefix, stateObj, onChange) {
+    const box = document.getElementById(`${prefix}-av-box`);
+    if (!box) return;
+    const refresh = () => {
+      const prev = document.getElementById(`${prefix}-av-preview`);
+      if (prev) {
+        prev.innerHTML = stateObj.avatarType === 'image' && stateObj.avatarImage
+          ? `<div class="avatar-circle" style="width:68px;height:68px;"><img src="${stateObj.avatarImage}" alt="preview"/></div>`
+          : `<div class="avatar-circle" style="width:68px;height:68px;font-size:36px;">${escapeHtml(stateObj.avatarEmoji || '😊')}</div>`;
+      }
+      if (onChange) onChange();
+    };
+    box.querySelectorAll('[data-avtab]').forEach(btn => {
+      btn.onclick = () => {
+        const mode = btn.dataset.avtab;
+        stateObj.avatarType = mode === 'image' && stateObj.avatarImage ? 'image' : 'emoji';
+        box.querySelectorAll('[data-avtab]').forEach(b => b.classList.toggle('active', b === btn));
+        document.getElementById(`${prefix}-av-panel-emoji`).style.display = mode === 'emoji' ? 'block' : 'none';
+        document.getElementById(`${prefix}-av-panel-image`).style.display = mode === 'image' ? 'flex' : 'none';
+        refresh();
+      };
+    });
+    const emIn = document.getElementById(`${prefix}-av-emoji-input`);
+    if (emIn) {
+      emIn.oninput = () => {
+        const val = emIn.value.trim();
+        if (val) { stateObj.avatarEmoji = val; stateObj.avatarType = 'emoji'; refresh(); }
+      };
+    }
+    box.querySelectorAll('[data-avemoji]').forEach(btn => {
+      btn.onclick = () => {
+        stateObj.avatarEmoji = btn.dataset.avemoji;
+        stateObj.avatarType = 'emoji';
+        if (emIn) emIn.value = stateObj.avatarEmoji;
+        box.querySelectorAll('[data-avemoji]').forEach(b => b.classList.toggle('selected', b === btn));
+        refresh();
+      };
+    });
+    const fileIn = document.getElementById(`${prefix}-av-file`);
+    const upBtn = document.getElementById(`${prefix}-av-upload-btn`);
+    if (upBtn && fileIn) upBtn.onclick = () => fileIn.click();
+    if (fileIn) {
+      fileIn.onchange = () => {
+        const f = fileIn.files[0];
+        if (!f) return;
+        processAvatarFile(f, dataUrl => {
+          stateObj.avatarImage = dataUrl;
+          stateObj.avatarType = 'image';
+          refresh();
+          toast('Foto profil berhasil diperbarui!');
+        });
+      };
+    }
+    const rmBtn = document.getElementById(`${prefix}-av-remove-btn`);
+    if (rmBtn) {
+      rmBtn.onclick = () => {
+        stateObj.avatarImage = null;
+        stateObj.avatarType = 'emoji';
+        refresh();
+        toast('Foto dihapus, kembali ke emoji.');
+      };
+    }
+  }
+
+  /* ============================================================
+     14. ONBOARDING (STEP 1: DATA DIRI, STEP 2: KEBIASAAN AWAL)
+     ============================================================ */
+  function showOnboarding() {
+    document.getElementById('app-shell').style.display = 'none';
+    document.getElementById('bottom-nav').style.display = 'none';
+    document.getElementById('roaming-pet').style.display = 'none';
+    const el = document.getElementById('onboarding-screen');
+    el.style.display = 'block';
+    renderOnboarding();
+  }
+
+  function renderOnboarding() {
+    const el = document.getElementById('onboarding-screen');
+    const u = getUser();
+    if (obStep === 1) {
+      el.innerHTML = `
+        <div class="ob-container">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;">
+            <div style="display:flex;align-items:center;gap:10px;">${svgLogo(42)}<div class="logo-text"><strong>Lifely</strong><span>by RivStudio</span></div></div>
+            <div class="chip-group">
+              <button class="chip ${obDraft.lang==='id'?'active':''}" onclick="setObLang('id')">ID</button>
+              <button class="chip ${obDraft.lang==='en'?'active':''}" onclick="setObLang('en')">EN</button>
+              <button class="chip ${obDraft.lang==='ar'?'active':''}" onclick="setObLang('ar')">عربي</button>
+            </div>
+          </div>
+          <div class="ob-steps"><div class="ob-step-bar done"></div><div class="ob-step-bar"></div></div>
+          <div class="card">
+            <h2 style="margin:0 0 4px;font-size:22px;font-weight:800;">${t('obStep1Title')}</h2>
+            <p style="margin:0 0 16px;font-size:13.5px;color:var(--text-muted);">${t('obStep1Sub')}</p>
+
+            ${buildAvatarPickerHtml('ob', obDraft)}
+
+            <div class="row-2" style="margin-top:14px;">
+              <div class="field"><label>${t('yourName')}</label><input id="ob-name" class="input" value="${escapeHtml(obDraft.name)}" placeholder="Contoh: Rina / Budi"/></div>
+              <div class="field"><label>${t('age')}</label><input id="ob-age" type="number" min="5" max="120" class="input" value="${escapeHtml(obDraft.age)}" placeholder="Contoh: 21"/></div>
+            </div>
+            <div class="field">
+              <label>${t('gender')}</label>
+              <select id="ob-gender" class="select">
+                ${t('genderOpt').map(g => `<option value="${g}" ${obDraft.gender===g?'selected':''}>${g}</option>`).join('')}
+              </select>
+            </div>
+
+            <div class="field">
+              <label>${t('choosePet')}</label>
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+                ${PET_TYPES.map(p => `<button type="button" class="card-soft" style="display:flex;flex-direction:column;align-items:center;gap:4px;border:2px solid ${obDraft.petType===p.id?'var(--primary)':'transparent'};" onclick="selectObPet('${p.id}')">${svgPet(p.id,48)}<span style="font-size:12px;font-weight:700;">${p.label}</span></button>`).join('')}
+              </div>
+            </div>
+            <div class="field">
+              <label>${t('petName')}</label>
+              <div style="display:flex;gap:8px;">
+                <input id="ob-pet-name" class="input" value="${escapeHtml(obDraft.petName)}" placeholder="${t('petNamePh')}"/>
+                <button type="button" class="btn btn-soft" onclick="randomObPetName()" title="Acak nama">🎲</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Tema Awal</label>
+              <div class="chip-group">
+                ${PALETTES.slice(0,8).map(p => `<button type="button" class="chip ${obDraft.theme===p.id?'active':''}" onclick="setObTheme('${p.id}')" style="display:inline-flex;align-items:center;gap:6px;"><span style="width:12px;height:12px;border-radius:50%;background:${p.primary};display:inline-block;"></span>${p.name}</button>`).join('')}
+              </div>
+            </div>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;margin-top:18px;">
+              <button type="button" class="btn btn-outline" onclick="finishInstantDemo()">✨ ${t('seeDemo')}</button>
+              <button type="button" class="btn btn-primary" onclick="goObStep2()">${t('next')} →</button>
+            </div>
+          </div>
+        </div>`;
+      bindAvatarPicker('ob', obDraft);
+      document.getElementById('ob-name').oninput = e => obDraft.name = e.target.value;
+      document.getElementById('ob-age').oninput = e => obDraft.age = e.target.value;
+      document.getElementById('ob-gender').onchange = e => obDraft.gender = e.target.value;
+      document.getElementById('ob-pet-name').oninput = e => obDraft.petName = e.target.value;
+    } else {
+      el.innerHTML = `
+        <div class="ob-container">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+            <div style="display:flex;align-items:center;gap:10px;">${svgLogo(38)}<div class="logo-text"><strong>Lifely</strong><span>by RivStudio</span></div></div>
+            <button class="btn btn-soft btn-sm" onclick="obStep=1;renderOnboarding()">← ${t('back')}</button>
+          </div>
+          <div class="ob-steps"><div class="ob-step-bar done"></div><div class="ob-step-bar done"></div></div>
+          <div class="card">
+            <h2 style="margin:0 0 4px;font-size:21px;font-weight:800;">${t('obStep2Title')}</h2>
+            <p style="margin:0 0 14px;font-size:13.5px;color:var(--text-muted);">${t('obStep2Sub')}</p>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+              <button class="btn btn-primary" onclick="openHabitModal(null, true)">${svgIcon('plus',18)} Tambah Kebiasaan</button>
+              <button class="btn btn-soft btn-sm" onclick="addObPack('selfcare')">🌷 Self Care</button>
+              <button class="btn btn-soft btn-sm" onclick="addObPack('study')">📚 Belajar</button>
+              <button class="btn btn-soft btn-sm" onclick="addObPack('fitness')">🏋️ Fitness</button>
+            </div>
+
+            <div class="card-soft" style="margin-bottom:14px;">
+              <label style="font-size:12.5px;font-weight:800;display:block;margin-bottom:6px;">${t('autoTab')}</label>
+              <textarea id="ob-auto-text" class="textarea" placeholder="${t('autoPh')}"></textarea>
+              <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+                <button class="btn btn-soft btn-sm" onclick="runObAutoParse()">⚡ ${t('parseBtn')}</button>
+                ${obDraft.parsedPreview.length ? `<button class="btn btn-primary btn-sm" onclick="commitObParsed()">${t('addAllParsed')} (${obDraft.parsedPreview.length})</button>` : ''}
+              </div>
+              ${obDraft.parsedPreview.length ? `
+                <div class="table-wrap" style="margin-top:10px;">
+                  <table class="clean-table">
+                    <thead><tr><th>Kebiasaan</th><th>Tipe</th><th>Target</th><th>Jam</th></tr></thead>
+                    <tbody>${obDraft.parsedPreview.map(p => `<tr><td>${p.emoji} ${escapeHtml(p.name)}</td><td>${p.type}</td><td>${p.target} ${p.unit}</td><td>${p.reminder || '-'}</td></tr>`).join('')}</tbody>
+                  </table>
+                </div>` : ''}
+            </div>
+
+            <h4 style="margin:12px 0 8px;font-size:14px;">Daftar Kebiasaan Awal (${obDraft.habits.length})</h4>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              ${obDraft.habits.length ? obDraft.habits.map((h, i) => `
+                <div class="habit-card" style="padding:11px 12px;">
+                  <div class="habit-top" style="align-items:center;">
+                    <div class="habit-icon" style="width:38px;height:38px;font-size:20px;background:${h.color};">${escapeHtml(h.emoji)}</div>
+                    <div class="habit-info">
+                      <div style="font-weight:800;font-size:14px;">${escapeHtml(h.name)}</div>
+                      <div style="font-size:11.5px;color:var(--text-muted);">${h.target} ${escapeHtml(h.unit)} • ${h.type} ${h.reminder ? '• ' + h.reminder : ''}</div>
+                    </div>
+                    <button class="edit-pen-btn" onclick="openHabitModal('${h.id}', true)" title="Edit">${svgIcon('pen',16)}</button>
+                    <button class="edit-pen-btn" style="color:var(--danger);" onclick="deleteObHabit(${i})" title="Hapus">${svgIcon('trash',16)}</button>
+                  </div>
+                </div>`).join('') : `<div class="empty-state" style="padding:16px;">Belum ada kebiasaan ditambahkan. Kamu bisa menambahnya sekarang atau nanti di Beranda.</div>`}
+            </div>
+
+            <div style="display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:20px;">
+              <button class="btn btn-outline" onclick="finishOnboarding(true)">Lewati & Masuk Beranda</button>
+              <button class="btn btn-primary" onclick="finishOnboarding(false)">${t('finish')} →</button>
+            </div>
+          </div>
+        </div>`;
+    }
+  }
+
+  window.setObLang = l => { obDraft.lang = l; getUser().lang = l; document.documentElement.lang = l; document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr'; renderOnboarding(); };
+  window.setObTheme = th => { obDraft.theme = th; getUser().theme = th; applyTheme(th, getUser().mode); renderOnboarding(); };
+  window.selectObPet = p => { obDraft.petType = p; renderOnboarding(); };
+  window.randomObPetName = () => { obDraft.petName = PET_NAME_POOL[Math.floor(Math.random() * PET_NAME_POOL.length)]; document.getElementById('ob-pet-name').value = obDraft.petName; };
+  window.goObStep2 = () => { obStep = 2; renderOnboarding(); };
+  window.deleteObHabit = i => { obDraft.habits.splice(i, 1); renderOnboarding(); };
+  window.runObAutoParse = () => {
+    const val = document.getElementById('ob-auto-text').value;
+    obDraft.parsedPreview = parseSimpleNotes(val);
+    if (!obDraft.parsedPreview.length) toast('Tulis minimal 1 baris kebiasaan dulu ya.');
+    renderOnboarding();
+  };
+  window.commitObParsed = () => {
+    obDraft.habits.push(...obDraft.parsedPreview.map(p => ({ ...p, id: uid('h') })));
+    obDraft.parsedPreview = [];
+    toast('Kebiasaan berhasil ditambahkan ke daftar!');
+    renderOnboarding();
+  };
+  window.addObPack = pack => {
+    const packs = {
+      selfcare: [
+        { name: 'Minum Air Putih', emoji: '💧', color: '#257AA6', category: 'Kesehatan', type: 'counter', target: 8, unit: 'gelas', days: [0,1,2,3,4,5,6] },
+        { name: 'Skincare', emoji: '🧴', color: '#E0648B', category: 'Pribadi', type: 'checkbox', target: 2, unit: 'kali', days: [0,1,2,3,4,5,6] }
+      ],
+      study: [
+        { name: 'Baca Buku', emoji: '📚', color: '#D98A4E', category: 'Membaca', type: 'timer', target: 20, unit: 'menit', days: [0,1,2,3,4,5,6] },
+        { name: 'Review Catatan', emoji: '✍️', color: '#7D5EC9', category: 'Belajar', type: 'checkbox', target: 1, unit: 'kali', days: [1,2,3,4,5] }
+      ],
+      fitness: [
+        { name: 'Olahraga / Jalan', emoji: '🏃', color: '#3D7A52', category: 'Olahraga', type: 'timer', target: 30, unit: 'menit', days: [1,3,5] },
+        { name: 'Peregangan', emoji: '🧘', color: '#218A78', category: 'Wellness', type: 'checkbox', target: 1, unit: 'kali', days: [0,1,2,3,4,5,6] }
+      ]
+    };
+    (packs[pack] || []).forEach(p => obDraft.habits.push({ ...p, id: uid('h'), reminder: '', difficulty: 'normal', notes: '', archived: false }));
+    toast('Paket cepat ditambahkan!');
+    renderOnboarding();
+  };
+
+  window.finishInstantDemo = () => {
+    const u = getUser();
+    u.name = obDraft.name || 'Sahabat';
+    u.gender = obDraft.gender;
+    u.age = obDraft.age || '22';
+    u.avatarType = obDraft.avatarType;
+    u.avatarImage = obDraft.avatarImage;
+    u.avatarEmoji = obDraft.avatarEmoji;
+    u.petType = obDraft.petType;
+    u.petName = obDraft.petName || 'Mochi';
+    u.theme = obDraft.theme;
+    u.lang = obDraft.lang;
+    u.onboarded = true;
+    loadDemoData(u);
+    saveState();
+    showMainApp();
+    if (!u.tourDone) setTimeout(startTour, 350);
+  };
+
+  window.finishOnboarding = () => {
+    const u = getUser();
+    u.name = obDraft.name || 'Sahabat';
+    u.gender = obDraft.gender;
+    u.age = obDraft.age;
+    u.avatarType = obDraft.avatarType;
+    u.avatarImage = obDraft.avatarImage;
+    u.avatarEmoji = obDraft.avatarEmoji;
+    u.petType = obDraft.petType;
+    u.petName = obDraft.petName || 'Mochi';
+    u.theme = obDraft.theme;
+    u.lang = obDraft.lang;
+    u.habits = obDraft.habits.length ? obDraft.habits : [];
+    u.onboarded = true;
+    saveState();
+    showMainApp();
+    if (!u.tourDone) setTimeout(startTour, 350);
+  };
+
+  /* ============================================================
+     15. MAIN APP SHELL, SIDEBAR, HEADER, BOTTOM NAV
+     ============================================================ */
+  function showMainApp() {
+    document.getElementById('onboarding-screen').style.display = 'none';
+    document.getElementById('app-shell').style.display = 'flex';
+    document.getElementById('bottom-nav').style.display = 'flex';
+    applyUserEnvironment();
+    renderMain();
+  }
+
+  function renderMain() {
+    const u = getUser();
+    // Sidebar
+    document.getElementById('sidebar').innerHTML = `
+      <button class="logo-btn" id="tour-logo-desktop" onclick="openLogoHub('users')">
+        ${svgLogo(40)}
+        <div class="logo-text"><strong>Lifely</strong><span>by RivStudio</span></div>
+      </button>
+      <div style="display:flex;flex-direction:column;gap:4px;">
+        <button class="side-nav-btn ${currentView==='home'?'active':''}" onclick="switchView('home')">${svgIcon('home')} ${t('navHome')}</button>
+        <button class="side-nav-btn ${currentView==='calendar'?'active':''}" onclick="switchView('calendar')">${svgIcon('cal')} ${t('navCal')}</button>
+        <button class="side-nav-btn ${currentView==='insights'?'active':''}" onclick="switchView('insights')">${svgIcon('insights')} ${t('navInsights')}</button>
+        <button class="side-nav-btn ${currentView==='profile'?'active':''}" onclick="switchView('profile')">${svgIcon('user')} ${t('navProfile')}</button>
+      </div>
+      <button class="btn btn-primary" onclick="openHabitModal()">${svgIcon('plus',18)} ${t('navAdd')} Kebiasaan</button>
+      <button class="btn btn-soft btn-sm" onclick="openLogoHub('wrapped')">🎁 Lifely Wrapped</button>
+      <div style="margin-top:auto;display:flex;align-items:center;gap:10px;padding:10px;background:var(--card-2);border-radius:16px;cursor:pointer;" onclick="openLogoHub('users')">
+        ${renderAvatarHtml(u, 38)}
+        <div style="min-width:0;flex:1;">
+          <div style="font-weight:800;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(u.name)}</div>
+          <div style="font-size:11.5px;color:var(--text-muted);">Lv ${getLevelInfo(u.xp).level} • ${u.xp} XP</div>
+        </div>
+      </div>
+    `;
+
+    // Top Header
+    const isDark = document.documentElement.dataset.mode === 'dark';
+    document.getElementById('top-header').innerHTML = `
+      <button class="logo-btn mobile-logo" id="tour-logo" onclick="openLogoHub('users')">
+        ${svgLogo(36)}
+        <div class="logo-text"><strong>Lifely</strong><span>by RivStudio</span></div>
+      </button>
+      <div style="display:flex;align-items:center;gap:8px;margin-inline-start:auto;">
+        <span class="pill pill-primary">${svgIcon('flame',14)} ${u.streak || 0}</span>
+        <button class="btn-icon" onclick="toggleDarkMode()" title="Mode Terang/Gelap">${svgIcon(isDark ? 'sun' : 'moon', 18)}</button>
+        <button onclick="openLogoHub('users')" title="Profil & Pengaturan" style="display:inline-flex;">${renderAvatarHtml(u, 36)}</button>
+      </div>
+    `;
+
+    // Bottom Nav
+    document.getElementById('bottom-nav').innerHTML = `
+      <button class="nav-btn ${currentView==='home'?'active':''}" onclick="switchView('home')">${svgIcon('home')}<span>${t('navHome')}</span></button>
+      <button class="nav-btn ${currentView==='calendar'?'active':''}" id="tour-nav-cal" onclick="switchView('calendar')">${svgIcon('cal')}<span>${t('navCal')}</span></button>
+      <button class="nav-btn add-fab" id="tour-nav-add" onclick="openHabitModal()" aria-label="${t('navAdd')}">${svgIcon('plus',26)}</button>
+      <button class="nav-btn ${currentView==='insights'?'active':''}" id="tour-nav-insights" onclick="switchView('insights')">${svgIcon('insights')}<span>${t('navInsights')}</span></button>
+      <button class="nav-btn ${currentView==='profile'?'active':''}" id="tour-nav-profile" onclick="switchView('profile')">${svgIcon('user')}<span>${t('navProfile')}</span></button>
+    `;
+
+    // Roaming Pet
+    const rp = document.getElementById('roaming-pet');
+    if (currentView === 'home' && u.showRoamingPet !== false) {
+      rp.style.display = 'flex';
+      rp.innerHTML = `<div class="pet-bubble">${escapeHtml(u.petName || 'Mochi')} ✨</div><div class="pet-bounce">${svgPet(u.petType, 62)}</div>`;
+    } else {
+      rp.style.display = 'none';
+    }
+
+    // Main View
+    const root = document.getElementById('view-root');
+    if (currentView === 'home') root.innerHTML = renderHomeHtml();
+    else if (currentView === 'calendar') root.innerHTML = renderCalendarHtml();
+    else if (currentView === 'insights') root.innerHTML = renderInsightsHtml();
+    else root.innerHTML = renderProfileHtml();
+  }
+
+  window.switchView = v => { currentView = v; renderMain(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  window.toggleDarkMode = () => {
+    const u = getUser();
+    u.mode = document.documentElement.dataset.mode === 'dark' ? 'light' : 'dark';
+    saveState(); applyUserEnvironment(); renderMain();
+  };
+
+  /* ============================================================
+     16. HOME VIEW (EXACT ORDER: KEBIASAAN HARI INI -> TUGAS HARIAN)
+     ============================================================ */
+  function renderHomeHtml() {
+    const u = getUser();
+    const hr = new Date().getHours();
+    const greet = hr < 11 ? t('goodMorning') : hr < 15 ? t('goodAfternoon') : hr < 19 ? t('goodEvening') : t('goodNight');
+    const td = todayStr();
+    const curMood = u.moods[td] || '';
+    const prog = getTodayProgress(td);
+    const lv = getLevelInfo(u.xp);
+    const msg = prog.total > 0 && prog.done === prog.total ? t('allDoneMsg') : prog.done > 0 ? t('someDoneMsg')(prog.done, prog.total) : t('zeroDoneMsg');
+    const baseHabits = habitDayFilter === 'all' ? u.habits.filter(h => !h.archived) : prog.list;
+    const visibleHabits = baseHabits.filter(h =>
+      (habitFilterCat === 'ALL' || h.category === habitFilterCat) &&
+      (!habitSearch || h.name.toLowerCase().includes(habitSearch.toLowerCase()))
+    );
+    const todayTasks = u.tasks.filter(tk => tk.date === td);
+
+    return `
+      <div class="home-grid">
+        <div>
+          <!-- Greeting & Mood -->
+          <div class="card" id="tour-greet" style="background:linear-gradient(135deg, var(--card) 0%, var(--primary-soft) 100%);">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+              <div>
+                <h1 style="margin:0;font-size:23px;font-weight:800;">${greet}, ${escapeHtml(u.name)}</h1>
+                <p style="margin:3px 0 0;font-size:13.5px;color:var(--text-muted);">${t('readyToday')}</p>
+              </div>
+              ${renderAvatarHtml(u, 52)}
+            </div>
+            <div style="margin-top:12px;">
+              <div style="font-size:12px;font-weight:700;color:var(--text-muted);">${t('howFeeling')}</div>
+              <div class="mood-row">
+                ${MOODS.map(m => `<button class="mood-btn ${curMood===m.id?'selected':''}" onclick="setMood('${td}','${m.id}')" title="${m.label}">${svgMood(m.id, 28)}</button>`).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- AI Note Card -->
+          <div class="card" style="margin-top:12px;display:flex;gap:12px;align-items:flex-start;">
+            <div style="width:38px;height:38px;border-radius:12px;background:var(--primary-soft);color:var(--primary);display:flex;align-items:center;justify-content:center;flex-shrink:0;">${svgIcon('sparkles',20)}</div>
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <strong style="font-size:13px;">${t('aiNoteTitle')}</strong>
+                <button class="btn btn-soft btn-sm" style="min-height:28px;padding:3px 10px;font-size:11.5px;" onclick="refreshAiNote()">${svgIcon('refresh',13)} ${t('aiRefresh')}</button>
+              </div>
+              <p style="margin:4px 0 0;font-size:13.5px;color:var(--text);">${escapeHtml(getAiNote())}</p>
+            </div>
+          </div>
+
+          <!-- Daily Progress Card -->
+          <div class="card" id="tour-progress" style="margin-top:12px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+              <strong>${t('todayProgress')}</strong>
+              <span class="pill pill-accent">${prog.done} / ${prog.total} • ${prog.pct}%</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:${prog.pct}%"></div></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px;font-size:12.5px;color:var(--text-muted);font-weight:700;">
+              <span>${msg}</span>
+              <span>Lv ${lv.level} • ${u.xp} XP</span>
+            </div>
+          </div>
+
+          <!-- SECTION 1: KEBIASAAN HARI INI (FIRST!) -->
+          <div class="sec-head" id="tour-habits" style="flex-wrap:wrap;">
+            <h2>${habitDayFilter === 'all' ? 'Semua Kebiasaan' : t('todayHabits')} <span class="pill">${habitDayFilter === 'all' ? visibleHabits.length : `${prog.done}/${prog.total}`}</span></h2>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <div class="chip-group">
+                <button type="button" class="chip ${habitDayFilter==='today'?'active':''}" onclick="setHabitDayFilter('today')">Hari Ini</button>
+                <button type="button" class="chip ${habitDayFilter==='all'?'active':''}" onclick="setHabitDayFilter('all')">Semua Hari</button>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="openHabitModal()">${svgIcon('plus',15)} Kebiasaan</button>
+            </div>
+          </div>
+          ${baseHabits.length > 3 ? `
+            <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+              <input class="input" style="flex:1;min-width:140px;padding:8px 12px;" placeholder="Cari kebiasaan..." value="${escapeHtml(habitSearch)}" oninput="habitSearch=this.value;renderMain()"/>
+              <select class="select" style="width:auto;padding:8px 12px;" onchange="habitFilterCat=this.value;renderMain()">
+                <option value="ALL">Semua Kategori</option>
+                ${u.categories.map(c => `<option value="${escapeHtml(c)}" ${habitFilterCat===c?'selected':''}>${escapeHtml(c)}</option>`).join('')}
+              </select>
+            </div>` : ''}
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            ${visibleHabits.length ? visibleHabits.map(h => renderHabitCardHtml(h, td)).join('') : `
+              <div class="card empty-state">${svgPet(u.petType, 54)}<strong>${t('emptyHabits')}</strong>
+              <button class="btn btn-primary btn-sm" style="margin-top:10px;" onclick="openHabitModal()">${svgIcon('plus',15)} Tambah Kebiasaan</button></div>`}
+          </div>
+
+          <!-- SECTION 2: TUGAS HARIAN (SECOND, NO PRIORITY/INTENSITY!) -->
+          <div class="sec-head" id="tour-tasks">
+            <h2>${t('dailyTasks')} <span class="pill">${todayTasks.filter(x=>x.done).length}/${todayTasks.length}</span></h2>
+          </div>
+          <div class="card" style="margin-bottom:10px;padding:14px;">
+            <div style="display:flex;gap:8px;">
+              <input id="quick-task-title" class="input" placeholder="${t('taskTitlePh')}" onkeydown="if(event.key==='Enter')submitQuickTask('${td}')"/>
+              <button class="btn btn-primary" onclick="submitQuickTask('${td}')">${t('add')}</button>
+            </div>
+            <button type="button" class="btn btn-soft btn-sm" style="margin-top:8px;" onclick="toggleTaskFormExpanded()">
+              ${svgIcon('clock',14)} ${t('taskDetailToggle')}
+            </button>
+            ${taskFormExpanded ? `
+              <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
+                <div class="row-2">
+                  <div class="field"><label>${t('taskStartTime')}</label><input id="qt-start" type="time" class="input"/></div>
+                  <div class="field"><label>${t('taskEndTime')}</label><input id="qt-end" type="time" class="input"/></div>
+                </div>
+                <div class="row-2">
+                  <div class="field">
+                    <label>${t('taskDuration')}</label>
+                    <div style="display:flex;gap:6px;">
+                      <input id="qt-dur-val" type="number" min="0" class="input" placeholder="30"/>
+                      <select id="qt-dur-unit" class="select" style="width:110px;">
+                        <option value="menit">${t('min')}</option>
+                        <option value="jam">${t('hr')}</option>
+                        <option value="detik">${t('sec')}</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label>${t('cat')}</label>
+                    <select id="qt-cat" class="select">
+                      <option value="">Umum</option>
+                      ${u.categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('')}
+                    </select>
+                  </div>
+                </div>
+                <div class="chip-group" style="margin-bottom:10px;">
+                  <button type="button" class="chip" onclick="setQtDur(15,'menit')">15 mnt</button>
+                  <button type="button" class="chip" onclick="setQtDur(30,'menit')">30 mnt</button>
+                  <button type="button" class="chip" onclick="setQtDur(45,'menit')">45 mnt</button>
+                  <button type="button" class="chip" onclick="setQtDur(1,'jam')">1 jam</button>
+                  <button type="button" class="chip" onclick="setQtDur(2,'jam')">2 jam</button>
+                </div>
+                <div class="field"><label>${t('taskNotes')}</label><textarea id="qt-notes" class="textarea" placeholder="${t('taskNotesPh')}"></textarea></div>
+              </div>` : ''}
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            ${todayTasks.length ? todayTasks.map(tk => renderTaskCardHtml(tk)).join('') : `<div class="card empty-state" style="padding:20px;">${t('emptyTasks')}</div>`}
+          </div>
+        </div>
+
+        <!-- Desktop Side Column -->
+        <aside class="home-side">
+          <div class="card">
+            <strong style="font-size:14px;">${t('roomTitle')} • Tier ${Math.min(7, Math.ceil(lv.level / 2))}</strong>
+            <div style="margin-top:10px;">${renderRoomStageHtml(u, 170)}</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:13px;font-weight:700;">
+              <span>${escapeHtml(u.petName || 'Mochi')}</span>
+              <button class="btn btn-soft btn-sm" onclick="switchView('profile')">Buka Profil →</button>
+            </div>
+          </div>
+          <div class="card">
+            <strong style="font-size:14px;">Ringkasan Cepat</strong>
+            <div class="row-2" style="margin-top:10px;">
+              <div class="card-soft"><div style="font-size:20px;font-weight:800;">${u.streak || 0}</div><div style="font-size:11.5px;color:var(--text-muted);">${t('streakDays')}</div></div>
+              <div class="card-soft"><div style="font-size:20px;font-weight:800;">${u.xp}</div><div style="font-size:11.5px;color:var(--text-muted);">Total XP</div></div>
+            </div>
+            <button class="btn btn-primary btn-sm" style="width:100%;margin-top:12px;" onclick="openLogoHub('wrapped')">🎁 Buat Lifely Wrapped</button>
+          </div>
+        </aside>
+      </div>
+    `;
+  }
+
+  function renderHabitCardHtml(h, dateStr) {
+    const log = getHabitLog(h, dateStr);
+    const target = Math.max(1, Number(h.target) || 1);
+    const tm = activeTimers[h.id];
+    const daysLabel = (!Array.isArray(h.days) || h.days.length === 7)
+      ? 'Setiap hari'
+      : h.days.map(i => DAYS_SHORT[i]).join(', ');
+    let controls = '';
+
+    if (h.type === 'checkbox' && target > 1) {
+      const doneCnt = log.slots.filter(Boolean).length;
+      controls = `
+        <div class="slot-row">
+          ${log.slots.map((ck, idx) => `<button type="button" class="slot-box ${ck?'checked':''}" onclick="toggleHabitSlot('${h.id}','${dateStr}',${idx},event)" title="${ck?'Klik untuk batalkan':'Centang'} #${idx+1}">${ck ? svgIcon('check',18) : idx+1}</button>`).join('')}
+          <span class="pill ${log.done?'pill-success':''}">${doneCnt} / ${target} ${escapeHtml(h.unit || 'kali')}</span>
+        </div>`;
+    } else if (h.type === 'checkbox') {
+      controls = `<button type="button" class="btn ${log.done?'btn-soft':'btn-primary'} btn-sm" onclick="toggleHabitSimple('${h.id}','${dateStr}',event)">${log.done ? svgIcon('check',16)+' '+t('done')+' ('+t('undo')+')' : 'Tandai Selesai'}</button>`;
+    } else if (h.type === 'counter' || h.type === 'quantity') {
+      controls = `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <button class="btn-icon" onclick="stepHabitVal('${h.id}','${dateStr}',-1,event)">−</button>
+        <span class="pill ${log.done?'pill-success':''}">${log.val} / ${target} ${escapeHtml(h.unit)}</span>
+        <button class="btn-icon" onclick="stepHabitVal('${h.id}','${dateStr}',1,event)">+</button>
+      </div>`;
+    } else if (h.type === 'timer') {
+      const secs = tm ? tm.sec : Math.round((log.val || 0) * (h.unit === 'jam' ? 3600 : h.unit === 'detik' ? 1 : 60));
+      const mm = String(Math.floor(secs / 60)).padStart(2, '0');
+      const ss = String(secs % 60).padStart(2, '0');
+      controls = `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="pill">${mm}:${ss} / ${target} ${escapeHtml(h.unit)}</span>
+        <button class="btn btn-primary btn-sm" onclick="toggleHabitTimer('${h.id}','${dateStr}')">${tm && tm.running ? 'Pause' : 'Mulai Timer'}</button>
+        <button class="btn btn-soft btn-sm" onclick="completeHabitNow('${h.id}','${dateStr}',event)">${t('done')}</button>
+      </div>`;
+    } else if (h.type === 'time') {
+      controls = `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <input type="time" class="input" style="width:auto;padding:6px 10px;" value="${log.timeLogged || h.reminder || ''}" onchange="logHabitTime('${h.id}','${dateStr}',this.value,event)"/>
+        <span class="pill ${log.done?'pill-success':''}">${log.timeLogged ? 'Tercatat '+log.timeLogged : 'Belum dicatat'}</span>
+      </div>`;
+    } else if (h.type === 'yesno') {
+      controls = `<div style="display:flex;gap:8px;">
+        <button class="btn btn-sm ${log.val===1?'btn-primary':'btn-soft'}" onclick="setHabitYesNo('${h.id}','${dateStr}',1,event)">YA</button>
+        <button class="btn btn-sm ${log.val===-1?'btn-danger':'btn-soft'}" onclick="setHabitYesNo('${h.id}','${dateStr}',-1,event)">TIDAK</button>
+      </div>`;
+    } else if (h.type === 'rating') {
+      controls = `<div style="display:flex;gap:4px;">${[1,2,3,4,5].map(n => `<button class="slot-box ${log.val>=n?'checked':''}" style="width:34px;height:34px;" onclick="setHabitVal('${h.id}','${dateStr}',${n},event)">★</button>`).join('')}</div>`;
+    } else if (h.type === 'percentage') {
+      controls = `<div style="display:flex;align-items:center;gap:10px;">
+        <input type="range" min="0" max="100" step="5" value="${log.val || 0}" style="flex:1;" oninput="setHabitVal('${h.id}','${dateStr}',Number(this.value),event)"/>
+        <span class="pill ${log.done?'pill-success':''}">${log.val || 0}%</span>
+      </div>`;
+    }
+
+    return `
+      <div class="habit-card ${log.done?'completed':''}">
+        <div class="habit-top">
+          <div class="habit-icon" style="background:${h.color};">${escapeHtml(h.emoji || '✨')}</div>
+          <div class="habit-info">
+            <h3 class="habit-title">${escapeHtml(h.name)}</h3>
+            <div class="habit-meta">
+              <span class="pill" style="padding:2px 8px;font-size:11px;">${escapeHtml(h.category || 'Umum')}</span>
+              ${habitDayFilter === 'all' ? `<span class="pill" style="padding:2px 8px;font-size:11px;">${daysLabel}</span>` : ''}
+              ${h.reminder ? `<span>${svgIcon('clock',12)} ${h.reminder}</span>` : ''}
+            </div>
+          </div>
+          <button type="button" class="edit-pen-btn" onclick="openHabitModal('${h.id}')" title="Edit Kebiasaan">${svgIcon('pen',16)}</button>
+        </div>
+        ${controls}
+      </div>
+    `;
+  }
+
+  function renderTaskCardHtml(tk) {
+    const timeStr = formatTaskTime(tk);
+    const durStr = formatTaskDuration(tk);
+    return `
+      <div class="task-card ${tk.done?'done':''}">
+        <button type="button" class="task-check ${tk.done?'checked':''}" onclick="toggleTask('${tk.id}', event)" aria-label="Toggle task">${tk.done ? svgIcon('check',16) : ''}</button>
+        <div class="task-body">
+          <p class="task-title">${escapeHtml(tk.title)}</p>
+          ${(timeStr || durStr || tk.category) ? `
+            <div class="task-badges">
+              ${timeStr ? `<span class="pill pill-primary" style="font-size:11px;padding:2px 8px;">${svgIcon('clock',12)} ${timeStr}</span>` : ''}
+              ${durStr ? `<span class="pill" style="font-size:11px;padding:2px 8px;">${durStr}</span>` : ''}
+              ${tk.category ? `<span class="pill" style="font-size:11px;padding:2px 8px;">${escapeHtml(tk.category)}</span>` : ''}
+            </div>` : ''}
+          ${tk.notes ? `<p class="task-notes">${escapeHtml(tk.notes)}</p>` : ''}
+        </div>
+        <button type="button" class="edit-pen-btn" onclick="openTaskModal('${tk.id}')" title="Edit">${svgIcon('pen',15)}</button>
+        <button type="button" class="edit-pen-btn" style="color:var(--danger);" onclick="deleteTask('${tk.id}')" title="Hapus">${svgIcon('trash',15)}</button>
+      </div>
+    `;
+  }
+
+  /* Habit Interaction Handlers */
+  window.toggleHabitSlot = (hid, ds, idx, ev) => {
+    const h = getUser().habits.find(x => x.id === hid); if (!h) return;
+    const log = getHabitLog(h, ds);
+    log.slots[idx] = !log.slots[idx];
+    log.val = log.slots.filter(Boolean).length;
+    saveHabitLog(h, log, ds, ev);
+  };
+  window.toggleHabitSimple = (hid, ds, ev) => {
+    const h = getUser().habits.find(x => x.id === hid); if (!h) return;
+    const log = getHabitLog(h, ds);
+    const nxt = !log.done;
+    log.done = nxt; log.val = nxt ? 1 : 0; log.slots = [nxt];
+    saveHabitLog(h, log, ds, ev);
+  };
+  window.stepHabitVal = (hid, ds, delta, ev) => {
+    const h = getUser().habits.find(x => x.id === hid); if (!h) return;
+    const log = getHabitLog(h, ds);
+    log.val = Math.max(0, (log.val || 0) + delta);
+    saveHabitLog(h, log, ds, ev);
+  };
+  window.setHabitVal = (hid, ds, val, ev) => {
+    const h = getUser().habits.find(x => x.id === hid); if (!h) return;
+    const log = getHabitLog(h, ds);
+    log.val = val;
+    saveHabitLog(h, log, ds, ev);
+  };
+  window.setHabitYesNo = (hid, ds, val, ev) => {
+    const h = getUser().habits.find(x => x.id === hid); if (!h) return;
+    const log = getHabitLog(h, ds);
+    log.val = val;
+    saveHabitLog(h, log, ds, ev);
+  };
+  window.logHabitTime = (hid, ds, val, ev) => {
+    const h = getUser().habits.find(x => x.id === hid); if (!h) return;
+    const log = getHabitLog(h, ds);
+    log.timeLogged = val;
+    saveHabitLog(h, log, ds, ev);
+  };
+  window.completeHabitNow = (hid, ds, ev) => {
+    const h = getUser().habits.find(x => x.id === hid); if (!h) return;
+    const log = getHabitLog(h, ds);
+    log.val = h.target;
+    saveHabitLog(h, log, ds, ev);
+  };
+  window.toggleHabitTimer = (hid, ds) => {
+    const h = getUser().habits.find(x => x.id === hid); if (!h) return;
+    if (!activeTimers[hid]) activeTimers[hid] = { running: false, sec: 0, interval: null };
+    const tm = activeTimers[hid];
+    if (tm.running) {
+      clearInterval(tm.interval); tm.running = false;
+      const log = getHabitLog(h, ds);
+      log.val = h.unit === 'jam' ? +(tm.sec / 3600).toFixed(2) : h.unit === 'detik' ? tm.sec : Math.floor(tm.sec / 60);
+      saveHabitLog(h, log, ds);
+    } else {
+      tm.running = true;
+      tm.interval = setInterval(() => { tm.sec++; renderMain(); }, 1000);
+      renderMain();
+    }
+  };
+  window.setMood = (ds, m) => { getUser().moods[ds] = m; saveState(); checkAchievements(); renderMain(); toast('Mood tersimpan!'); };
+  window.refreshAiNote = () => { aiNoteIdx++; renderMain(); };
+
+  /* Task Handlers (NO priority/intensity!) */
+  window.setQtDur = (v, u) => {
+    const iv = document.getElementById('qt-dur-val'), iu = document.getElementById('qt-dur-unit');
+    if (iv) iv.value = v; if (iu) iu.value = u;
+  };
+  window.toggleTaskFormExpanded = () => {
+    taskFormExpanded = !taskFormExpanded;
+    renderMain();
+  };
+  window.submitQuickTask = ds => {
+    const input = document.getElementById('quick-task-title');
+    const title = (input?.value || '').trim();
+    if (!title) { toast('Tulis judul tugas dulu ya!'); return; }
+    const startTime = document.getElementById('qt-start')?.value || '';
+    const endTime = document.getElementById('qt-end')?.value || '';
+    const durationValue = Number(document.getElementById('qt-dur-val')?.value) || 0;
+    const durationUnit = document.getElementById('qt-dur-unit')?.value || 'menit';
+    const category = document.getElementById('qt-cat')?.value || '';
+    const notes = (document.getElementById('qt-notes')?.value || '').trim();
+    getUser().tasks.unshift({ id: uid('t'), title, date: ds, startTime, endTime, durationValue, durationUnit, category, notes, subtasks: [], done: false });
+    taskFormExpanded = false;
+    saveState(); renderMain(); toast('Tugas harian ditambahkan!');
+  };
+  window.toggleTask = (tid, ev) => {
+    const u = getUser();
+    const tk = u.tasks.find(x => x.id === tid); if (!tk) return;
+    tk.done = !tk.done;
+    grantXP(tk.done ? 5 : -5);
+    if (tk.done) spawnConfetti(ev?.clientX, ev?.clientY);
+    saveState(); renderMain();
+  };
+  window.deleteTask = tid => {
+    const u = getUser();
+    u.tasks = u.tasks.filter(x => x.id !== tid);
+    saveState(); renderMain(); toast('Tugas dihapus.');
+  };
+
+  /* ============================================================
+     17. CALENDAR VIEW (WITH DATE-SPECIFIC TASKS & PRIVATE JOURNAL)
+     ============================================================ */
+  function renderCalendarHtml() {
+    const u = getUser();
+    const now = new Date();
+    const viewDate = new Date(now.getFullYear(), now.getMonth() + calMonthOffset, 1);
+    const yr = viewDate.getFullYear(), mo = viewDate.getMonth();
+    const firstDow = viewDate.getDay();
+    const daysInMo = new Date(yr, mo + 1, 0).getDate();
+    const monthName = viewDate.toLocaleDateString(u.lang === 'ar' ? 'ar' : u.lang === 'en' ? 'en' : 'id-ID', { month: 'long', year: 'numeric' });
+    const cells = [];
+    for (let i = 0; i < firstDow; i++) cells.push('<div class="cal-cell empty"></div>');
+    for (let d = 1; d <= daysInMo; d++) {
+      const ds = `${yr}-${String(mo + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const p = getTodayProgress(ds);
+      const hasTask = u.tasks.some(tk => tk.date === ds);
+      const dotColor = p.total && p.done === p.total ? 'var(--success)' : p.done > 0 ? 'var(--warn)' : hasTask ? 'var(--primary)' : 'transparent';
+      cells.push(`<button class="cal-cell ${ds===todayStr()?'today':''} ${ds===selectedCalDate?'selected':''}" onclick="selectCalDate('${ds}')"><span>${d}</span><span class="cal-dot" style="background:${dotColor};"></span></button>`);
+    }
+    const selTasks = u.tasks.filter(tk => tk.date === selectedCalDate);
+    const selJ = u.journals[selectedCalDate] || { text: '', mood: u.moods[selectedCalDate] || '' };
+
+    return `
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <button class="btn-icon" onclick="shiftCalMonth(-1)">‹</button>
+          <h2 style="margin:0;font-size:18px;font-weight:800;text-transform:capitalize;">${monthName}</h2>
+          <button class="btn-icon" onclick="shiftCalMonth(1)">›</button>
+        </div>
+        <div class="cal-grid">
+          ${DAYS_SHORT.map(d => `<div class="cal-dow">${d}</div>`).join('')}
+          ${cells.join('')}
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:14px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+          <h3 style="margin:0;font-size:17px;font-weight:800;">Detail: ${selectedCalDate}</h3>
+          <button class="btn btn-primary btn-sm" onclick="openTaskModal(null,'${selectedCalDate}')">${svgIcon('plus',14)} Tugas Tanggal Ini</button>
+        </div>
+        <h4 style="margin:8px 0;font-size:14px;">${t('dailyTasks')}</h4>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px;">
+          ${selTasks.length ? selTasks.map(tk => renderTaskCardHtml(tk)).join('') : `<div class="card-soft" style="font-size:13px;color:var(--text-muted);">Belum ada tugas pada tanggal ini.</div>`}
+        </div>
+        <h4 style="margin:8px 0;font-size:14px;">${t('journalTitle')}</h4>
+        <textarea id="cal-journal-text" class="textarea" placeholder="Apa yang terjadi hari ini? (Catatan pribadi tersimpan aman offline)">${escapeHtml(selJ.text || '')}</textarea>
+        <div style="display:flex;justify-content:flex-end;margin-top:8px;">
+          <button class="btn btn-primary btn-sm" onclick="saveCalJournal()">${t('save')} Catatan</button>
+        </div>
+      </div>
+    `;
+  }
+  window.setHabitDayFilter = mode => {
+    habitDayFilter = mode;
+    renderMain();
+  };
+  window.selectCalDate = ds => { selectedCalDate = ds; renderMain(); };
+  window.shiftCalMonth = delta => { calMonthOffset += delta; renderMain(); };
+  window.renderMain = renderMain;
+  window.saveCalJournal = () => {
+    const txt = document.getElementById('cal-journal-text').value;
+    getUser().journals[selectedCalDate] = { ...(getUser().journals[selectedCalDate] || {}), text: txt };
+    saveState(); toast('Catatan harian tersimpan!');
+  };
+
+  /* ============================================================
+     18. INSIGHTS & GOALS VIEW
+     ============================================================ */
+  function renderInsightsHtml() {
+    const u = getUser();
+    const bars = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(); d.setDate(d.getDate() - i);
+      const ds = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const p = getTodayProgress(ds);
+      bars.push({ label: DAYS_SHORT[d.getDay()], pct: p.pct });
+    }
+    return `
+      <div class="card">
+        <h2 style="margin:0 0 12px;font-size:19px;font-weight:800;">Ringkasan 7 Hari Terakhir</h2>
+        <svg viewBox="0 0 360 150" width="100%" style="max-height:170px;">
+          ${bars.map((b, i) => {
+            const x = 18 + i * 48;
+            const h = Math.max(8, (b.pct / 100) * 100);
+            return `<rect x="${x}" y="${116 - h}" width="28" height="${h}" rx="8" fill="var(--primary)" opacity="${b.pct ? 1 : 0.25}"/>
+                    <text x="${x + 14}" y="138" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text-muted)">${b.label}</text>`;
+          }).join('')}
+        </svg>
+        <div class="row-3" style="margin-top:12px;">
+          <div class="card-soft"><div style="font-size:20px;font-weight:800;">${u.streak || 0}</div><div style="font-size:11.5px;color:var(--text-muted);">${t('streakDays')}</div></div>
+          <div class="card-soft"><div style="font-size:20px;font-weight:800;">${u.longestStreak || 0}</div><div style="font-size:11.5px;color:var(--text-muted);">Terpanjang</div></div>
+          <div class="card-soft"><div style="font-size:20px;font-weight:800;">${u.xp}</div><div style="font-size:11.5px;color:var(--text-muted);">XP Total</div></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:14px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <h3 style="margin:0;font-size:17px;font-weight:800;">${t('goalsTitle')}</h3>
+          <button class="btn btn-primary btn-sm" onclick="addGoalPrompt()">${svgIcon('plus',14)} Target</button>
+        </div>
+        ${(u.goals || []).length ? u.goals.map(g => {
+          const pct = Math.min(100, Math.round(((g.current || 0) / Math.max(1, g.target || 1)) * 100));
+          return `<div class="card-soft" style="margin-bottom:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <strong>${escapeHtml(g.emoji || '🎯')} ${escapeHtml(g.title)}</strong>
+              <span class="pill">${g.current}/${g.target} (${pct}%)</span>
+            </div>
+            <div class="progress-track" style="height:10px;"><div class="progress-fill" style="width:${pct}%;"></div></div>
+          </div>`;
+        }).join('') : `<div class="empty-state" style="padding:14px;">Belum ada target. Tambahkan satu tujuan besarmu!</div>`}
+      </div>
+    `;
+  }
+  window.addGoalPrompt = () => {
+    openModal('Tambah Target', `
+      <div class="field"><label>Nama Target</label><input id="g-title" class="input" placeholder="Contoh: Baca 12 Buku"/></div>
+      <div class="row-2">
+        <div class="field"><label>Target Angka</label><input id="g-target" type="number" class="input" value="10"/></div>
+        <div class="field"><label>Progress Saat Ini</label><input id="g-cur" type="number" class="input" value="0"/></div>
+      </div>
+      <button class="btn btn-primary" style="width:100%;" onclick="saveNewGoal()">${t('save')}</button>
+    `);
+  };
+  window.saveNewGoal = () => {
+    const title = document.getElementById('g-title').value.trim();
+    if (!title) return;
+    getUser().goals.push({ id: uid('g'), title, emoji: '🎯', current: Number(document.getElementById('g-cur').value) || 0, target: Math.max(1, Number(document.getElementById('g-target').value) || 10) });
+    saveState(); closeModal(); renderMain(); toast('Target ditambahkan!');
+  };
+
+  /* ============================================================
+     19. PROFILE & 7-TIER UPGRADEABLE VIRTUAL PET ROOM
+     ============================================================ */
+  function renderRoomStageHtml(u, height = 210) {
+    const lv = getLevelInfo(u.xp).level;
+    const tier = Math.min(7, Math.ceil(lv / 2));
+    const env = ROOM_ENVS.find(e => e.id === u.roomEnv) || ROOM_ENVS[0];
+    return `
+      <div class="room-stage" style="height:${height}px;background:${env.bg};">
+        <svg class="room-scene-svg" viewBox="0 0 400 220" preserveAspectRatio="none" aria-hidden="true">
+          <rect x="0" y="156" width="400" height="64" fill="rgba(61,38,24,0.08)"/>
+          <rect x="145" y="34" width="110" height="82" rx="20" fill="rgba(255,255,255,0.45)" stroke="rgba(61,38,24,0.14)" stroke-width="2"/>
+          <line x1="200" y1="34" x2="200" y2="116" stroke="rgba(61,38,24,0.14)" stroke-width="2"/>
+          <line x1="145" y1="75" x2="255" y2="75" stroke="rgba(61,38,24,0.14)" stroke-width="2"/>
+        </svg>
+        <div style="position:absolute;top:10px;left:12px;z-index:3;font-size:11px;font-weight:800;background:rgba(255,255,255,0.86);color:#2D1B0F;padding:3px 9px;border-radius:99px;">Tier ${tier}/7 • ${env.name}</div>
+        ${ROOM_DECOR_ITEMS.map(item => {
+          const unlocked = lv >= item.unlockLv;
+          const active = Array.isArray(u.roomDecor) ? u.roomDecor.includes(item.id) : (tier >= item.unlockLv);
+          if (!active) return '';
+          return `<div class="room-prop ${unlocked ? '' : 'locked'}" style="${item.style};z-index:2;" title="${item.label}">${item.icon}</div>`;
+        }).join('')}
+        <div class="room-decor-layer">
+          <div class="pet-bounce" onclick="petReact('${escapeHtml(u.petName || 'Mochi')}: Sayang kamu!')">${svgPet(u.petType, height > 190 ? 96 : 74, u.petAccessory || 'none', u.petShape || 'chubby')}</div>
+        </div>
+      </div>`;
+  }
+
+  function renderProfileHtml() {
+    const u = getUser();
+    const lv = getLevelInfo(u.xp);
+    const activeDecor = Array.isArray(u.roomDecor) ? u.roomDecor : [];
+    return `
+      <div class="card" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+        ${renderAvatarHtml(u, 76)}
+        <div style="flex:1;min-width:180px;">
+          <h2 style="margin:0;font-size:22px;font-weight:800;">${escapeHtml(u.name)}</h2>
+          <div style="font-size:13px;color:var(--text-muted);font-weight:700;">Level ${lv.level} • ${lv.title}${u.age ? ` • ${u.age} th` : ''}</div>
+          <div class="progress-track" style="height:10px;margin-top:8px;"><div class="progress-fill" style="width:${lv.cur}%;"></div></div>
+          <div style="font-size:11.5px;color:var(--text-muted);margin-top:4px;">${lv.cur} / 100 XP ke level berikutnya</div>
+        </div>
+        <button class="btn btn-soft btn-sm" onclick="openLogoHub('settings')">${svgIcon('settings',15)} Edit Profil</button>
+      </div>
+
+      <div class="card" style="margin-top:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+          <h3 style="margin:0;font-size:17px;font-weight:800;">${t('roomTitle')} — ${escapeHtml(u.petName || 'Mochi')}</h3>
+          <select class="select" style="width:auto;padding:6px 10px;" onchange="setRoomEnv(this.value)">
+            ${ROOM_ENVS.map(e => `<option value="${e.id}" ${u.roomEnv===e.id?'selected':''}>${e.name}</option>`).join('')}
+          </select>
+        </div>
+        ${renderRoomStageHtml(u, 220)}
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+          <button type="button" class="btn btn-soft btn-sm" onclick="interactPet('pet')">💗 Elus</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="interactPet('feed')">🍪 Beri Camilan</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="interactPet('play')">🎾 Ajak Main</button>
+        </div>
+        <div style="margin-top:12px;">
+          <div style="font-size:12.5px;font-weight:800;color:var(--text-muted);margin-bottom:6px;">Pilih Teman Pet</div>
+          <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;">
+            ${PET_TYPES.map(p => `<button type="button" class="card-soft" style="min-width:74px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;border:2px solid ${u.petType===p.id?'var(--primary)':'transparent'};" onclick="setPetType('${p.id}')">${svgPet(p.id,42,u.petAccessory||'none',u.petShape||'chubby')}<span style="font-size:11px;font-weight:700;">${p.label}</span></button>`).join('')}
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <div style="font-size:12.5px;font-weight:800;color:var(--text-muted);margin-bottom:6px;">Bentuk Tubuh / Gaya</div>
+          <div class="chip-group">
+            ${PET_SHAPES.map(s => `<button type="button" class="chip ${(u.petShape||'chubby')===s.id?'active':''}" onclick="setPetShape('${s.id}')">${s.label}</button>`).join('')}
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <div style="font-size:12.5px;font-weight:800;color:var(--text-muted);margin-bottom:6px;">Aksesori Lucu</div>
+          <div class="chip-group">
+            ${PET_ACCESSORIES.map(a => `<button type="button" class="chip ${(u.petAccessory||'none')===a.id?'active':''}" onclick="setPetAccessory('${a.id}')">${a.icon} ${a.label}</button>`).join('')}
+          </div>
+        </div>
+        <div style="margin-top:12px;">
+          <div style="font-size:12.5px;font-weight:800;color:var(--text-muted);margin-bottom:6px;">Dekorasi Ruangan</div>
+          <div class="chip-group">
+            ${ROOM_DECOR_ITEMS.map(d => {
+              const unlocked = lv.level >= d.unlockLv;
+              const isOn = activeDecor.includes(d.id);
+              return `<button type="button" class="chip ${isOn && unlocked ? 'active' : ''}" style="${unlocked ? '' : 'opacity:0.55;'}" onclick="toggleRoomDecor('${d.id}',${d.unlockLv})">${d.icon} ${d.label}${unlocked ? '' : ` (Lv ${d.unlockLv})`}</button>`;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  /* ============================================================
+     20. MODALS: HABIT (MANUAL & AUTO), TASK (NO PRIORITY!), LOGO HUB
+     ============================================================ */
+  function openModal(title, bodyHtml) {
+    document.getElementById('modal-root').innerHTML = `
+      <div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+        <div class="modal-card" role="dialog" aria-modal="true">
+          <div class="modal-head"><h3>${title}</h3><button class="btn-icon" onclick="closeModal()" aria-label="${t('close')}">${svgIcon('close',18)}</button></div>
+          <div>${bodyHtml}</div>
+        </div>
+      </div>`;
+  }
+  window.closeModal = () => { document.getElementById('modal-root').innerHTML = ''; };
+
+  let habitModalDraft = null;
+  let habitModalMode = 'manual';
+  let habitModalFromOb = false;
+
+  window.setHabitModalMode = mode => {
+    habitModalMode = mode;
+    renderHabitModal();
+  };
+
+  window.openHabitModal = (habitId = null, fromOb = false) => {
+    habitModalFromOb = fromOb;
+    habitModalMode = 'manual';
+    const srcList = fromOb ? obDraft.habits : getUser().habits;
+    const existing = habitId ? srcList.find(h => h.id === habitId) : null;
+    habitModalDraft = existing ? JSON.parse(JSON.stringify(existing)) : {
+      id: null, name: '', emoji: '✨', color: HABIT_COLORS[0], category: 'Kesehatan',
+      type: 'checkbox', target: 1, unit: 'kali', days: [0,1,2,3,4,5,6], reminder: '', difficulty: 'normal', notes: '', archived: false
+    };
+    renderHabitModal();
+  };
+
+  function renderHabitModal() {
+    const h = habitModalDraft;
+    const u = getUser();
+    openModal(h.id ? 'Edit Kebiasaan' : 'Tambah Kebiasaan Baru', `
+      ${!h.id ? `<div class="tabs">
+        <button type="button" class="tab-btn ${habitModalMode==='manual'?'active':''}" onclick="setHabitModalMode('manual')">${t('manualTab')}</button>
+        <button type="button" class="tab-btn ${habitModalMode==='auto'?'active':''}" onclick="setHabitModalMode('auto')">${t('autoTab')}</button>
+      </div>` : ''}
+      ${habitModalMode === 'auto' ? `
+        <div class="field"><label>Tulis catatan simpel (1 baris = 1 kebiasaan)</label><textarea id="hm-auto-txt" class="textarea" placeholder="${t('autoPh')}"></textarea></div>
+        <button type="button" class="btn btn-primary" style="width:100%;" onclick="commitHabitAutoModal()">⚡ Proses & Simpan Semua</button>
+      ` : `
+        <div class="field"><label>Nama Kebiasaan</label><input id="hm-name" class="input" value="${escapeHtml(h.name)}" placeholder="Contoh: Minum Air Putih"/></div>
+        <div class="row-2">
+          <div class="field">
+            <label>Emoji (ketik bebas atau pilih)</label>
+            <input id="hm-emoji" class="input" value="${escapeHtml(h.emoji)}" maxlength="8" style="font-size:20px;text-align:center;"/>
+          </div>
+          <div class="field">
+            <label>Tipe Pelacakan</label>
+            <select id="hm-type" class="select">
+              <option value="checkbox" ${h.type==='checkbox'?'selected':''}>Checkbox (bisa multi-centang)</option>
+              <option value="counter" ${h.type==='counter'?'selected':''}>Counter (+ / -)</option>
+              <option value="timer" ${h.type==='timer'?'selected':''}>Timer (Stopwatch)</option>
+              <option value="quantity" ${h.type==='quantity'?'selected':''}>Quantity</option>
+              <option value="time" ${h.type==='time'?'selected':''}>Jam Target</option>
+              <option value="yesno" ${h.type==='yesno'?'selected':''}>Ya / Tidak</option>
+              <option value="rating" ${h.type==='rating'?'selected':''}>Rating Bintang</option>
+              <option value="percentage" ${h.type==='percentage'?'selected':''}>Persentase (%)</option>
+            </select>
+          </div>
+        </div>
+        <div class="emoji-grid" style="max-height:92px;margin-bottom:10px;">
+          ${HABIT_EMOJIS.map(em => `<button type="button" class="emoji-opt" onclick="document.getElementById('hm-emoji').value='${em}'">${em}</button>`).join('')}
+        </div>
+        <div class="row-2">
+          <div class="field"><label>Target</label><input id="hm-target" type="number" min="1" class="input" value="${h.target}"/></div>
+          <div class="field"><label>Satuan</label><input id="hm-unit" class="input" value="${escapeHtml(h.unit)}" placeholder="kali / gelas / menit / jam"/></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label>${t('cat')}</label><select id="hm-cat" class="select">${u.categories.map(c => `<option value="${escapeHtml(c)}" ${h.category===c?'selected':''}>${escapeHtml(c)}</option>`).join('')}</select></div>
+          <div class="field"><label>Jam Pengingat</label><input id="hm-rem" type="time" class="input" value="${h.reminder || ''}"/></div>
+        </div>
+        <div class="field">
+          <label>Hari Aktif</label>
+          <div class="day-chips">
+            ${DAYS_SHORT.map((d, i) => `<button type="button" class="day-chip ${h.days.includes(i)?'active':''}" onclick="toggleHmDay(${i},this)">${d}</button>`).join('')}
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:14px;">
+          ${h.id ? `<button class="btn btn-danger" onclick="deleteHabitFromModal()">${t('delete')}</button>` : ''}
+          <button class="btn btn-primary" style="flex:1;" onclick="saveHabitFromModal()">${t('save')}</button>
+        </div>
+      `}
+    `);
+  }
+  window.renderHabitModal = renderHabitModal;
+  window.toggleHmDay = (i, btn) => {
+    const arr = habitModalDraft.days;
+    const pos = arr.indexOf(i);
+    if (pos >= 0) arr.splice(pos, 1); else arr.push(i);
+    btn.classList.toggle('active');
+  };
+  window.commitHabitAutoModal = () => {
+    const parsed = parseSimpleNotes(document.getElementById('hm-auto-txt').value);
+    if (!parsed.length) { toast('Tulis minimal 1 kebiasaan dulu ya.'); return; }
+    const targetList = habitModalFromOb ? obDraft.habits : getUser().habits;
+    targetList.push(...parsed.map(p => ({ ...p, id: uid('h') })));
+    saveState(); closeModal();
+    if (habitModalFromOb) renderOnboarding(); else renderMain();
+    toast(`${parsed.length} kebiasaan berhasil ditambahkan!`);
+  };
+  window.saveHabitFromModal = () => {
+    const name = document.getElementById('hm-name').value.trim();
+    if (!name) { toast('Nama kebiasaan wajib diisi!'); return; }
+    const obj = {
+      ...habitModalDraft,
+      id: habitModalDraft.id || uid('h'),
+      name,
+      emoji: document.getElementById('hm-emoji').value.trim() || '✨',
+      type: document.getElementById('hm-type').value,
+      target: Math.max(1, Number(document.getElementById('hm-target').value) || 1),
+      unit: document.getElementById('hm-unit').value.trim() || 'kali',
+      category: document.getElementById('hm-cat').value,
+      reminder: document.getElementById('hm-rem').value
+    };
+    const list = habitModalFromOb ? obDraft.habits : getUser().habits;
+    const idx = list.findIndex(x => x.id === obj.id);
+    if (idx >= 0) list[idx] = obj; else list.push(obj);
+    if (!habitModalFromOb) saveState();
+    closeModal();
+    if (habitModalFromOb) renderOnboarding(); else renderMain();
+    toast('Kebiasaan tersimpan!');
+  };
+  window.deleteHabitFromModal = () => {
+    const list = habitModalFromOb ? obDraft.habits : getUser().habits;
+    const idx = list.findIndex(x => x.id === habitModalDraft.id);
+    if (idx >= 0) list.splice(idx, 1);
+    if (!habitModalFromOb) saveState();
+    closeModal();
+    if (habitModalFromOb) renderOnboarding(); else renderMain();
+    toast('Kebiasaan dihapus.');
+  };
+
+  /* Task Create / Edit Modal (STRICTLY NO PRIORITY/INTENSITY!) */
+  window.openTaskModal = (taskId = null, defaultDate = todayStr()) => {
+    const u = getUser();
+    const tk = taskId ? u.tasks.find(x => x.id === taskId) : {
+      id: null, title: '', date: defaultDate, startTime: '', endTime: '', durationValue: '', durationUnit: 'menit', category: '', notes: '', done: false
+    };
+    openModal(tk.id ? 'Edit Tugas Harian' : t('addTaskBtn'), `
+      <div class="field"><label>Judul Tugas</label><input id="tm-title" class="input" value="${escapeHtml(tk.title)}" placeholder="${t('taskTitlePh')}"/></div>
+      <div class="field"><label>${t('date')}</label><input id="tm-date" type="date" class="input" value="${tk.date || defaultDate}"/></div>
+      <div class="row-2">
+        <div class="field"><label>${t('taskStartTime')}</label><input id="tm-start" type="time" class="input" value="${tk.startTime || ''}"/></div>
+        <div class="field"><label>${t('taskEndTime')}</label><input id="tm-end" type="time" class="input" value="${tk.endTime || ''}"/></div>
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label>${t('taskDuration')}</label>
+          <div style="display:flex;gap:6px;">
+            <input id="tm-dur-val" type="number" min="0" class="input" value="${tk.durationValue || ''}" placeholder="30"/>
+            <select id="tm-dur-unit" class="select" style="width:110px;">
+              <option value="menit" ${tk.durationUnit==='menit'?'selected':''}>${t('min')}</option>
+              <option value="jam" ${tk.durationUnit==='jam'?'selected':''}>${t('hr')}</option>
+              <option value="detik" ${tk.durationUnit==='detik'?'selected':''}>${t('sec')}</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>${t('cat')}</label>
+          <select id="tm-cat" class="select">
+            <option value="">Umum</option>
+            ${u.categories.map(c => `<option value="${escapeHtml(c)}" ${tk.category===c?'selected':''}>${escapeHtml(c)}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="chip-group" style="margin-bottom:10px;">
+        <button type="button" class="chip" onclick="document.getElementById('tm-dur-val').value=15;document.getElementById('tm-dur-unit').value='menit'">15 mnt</button>
+        <button type="button" class="chip" onclick="document.getElementById('tm-dur-val').value=30;document.getElementById('tm-dur-unit').value='menit'">30 mnt</button>
+        <button type="button" class="chip" onclick="document.getElementById('tm-dur-val').value=45;document.getElementById('tm-dur-unit').value='menit'">45 mnt</button>
+        <button type="button" class="chip" onclick="document.getElementById('tm-dur-val').value=1;document.getElementById('tm-dur-unit').value='jam'">1 jam</button>
+        <button type="button" class="chip" onclick="document.getElementById('tm-dur-val').value=2;document.getElementById('tm-dur-unit').value='jam'">2 jam</button>
+      </div>
+      <div class="field"><label>${t('taskNotes')}</label><textarea id="tm-notes" class="textarea" placeholder="${t('taskNotesPh')}">${escapeHtml(tk.notes || '')}</textarea></div>
+      <button class="btn btn-primary" style="width:100%;" onclick="saveTaskFromModal('${tk.id || ''}')">${t('save')}</button>
+    `);
+  };
+  window.saveTaskFromModal = id => {
+    const title = document.getElementById('tm-title').value.trim();
+    if (!title) { toast('Judul tugas wajib diisi!'); return; }
+    const u = getUser();
+    const obj = {
+      id: id || uid('t'),
+      title,
+      date: document.getElementById('tm-date').value || todayStr(),
+      startTime: document.getElementById('tm-start').value || '',
+      endTime: document.getElementById('tm-end').value || '',
+      durationValue: Number(document.getElementById('tm-dur-val').value) || 0,
+      durationUnit: document.getElementById('tm-dur-unit').value || 'menit',
+      category: document.getElementById('tm-cat').value || '',
+      notes: document.getElementById('tm-notes').value.trim(),
+      subtasks: [], done: false
+    };
+    if (id) {
+      const idx = u.tasks.findIndex(x => x.id === id);
+      if (idx >= 0) { obj.done = u.tasks[idx].done; u.tasks[idx] = obj; }
+    } else {
+      u.tasks.unshift(obj);
+    }
+    saveState(); closeModal(); renderMain(); toast('Tugas tersimpan!');
+  };
+
+  /* Logo Hub Modal: Users, Settings, About & Guide, Wrapped & Export */
+  let hubTab = 'users';
+  window.openLogoHub = (tab = 'users') => { hubTab = tab; renderLogoHub(); };
+  function renderLogoHub() {
+    const u = getUser();
+    let body = '';
+    if (hubTab === 'users') {
+      body = `
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+          ${STATE.users.map(usr => `
+            <div class="card-soft" style="display:flex;align-items:center;gap:12px;border:2px solid ${usr.id===u.id?'var(--primary)':'transparent'};cursor:pointer;" onclick="switchActiveUser('${usr.id}')">
+              ${renderAvatarHtml(usr, 42)}
+              <div style="flex:1;min-width:0;"><strong>${escapeHtml(usr.name)}</strong><div style="font-size:12px;color:var(--text-muted);">Lv ${getLevelInfo(usr.xp).level} • ${usr.xp} XP</div></div>
+              ${usr.id===u.id ? '<span class="pill pill-primary">Aktif</span>' : ''}
+            </div>`).join('')}
+        </div>
+        <button class="btn btn-primary" style="width:100%;" onclick="createNewUserAccount()">${t('addUser')}</button>
+        <div style="margin-top:16px;">${buildAvatarPickerHtml('hub', u)}</div>
+      `;
+    } else if (hubTab === 'settings') {
+      body = `
+        <div class="row-2">
+          <div class="field"><label>${t('yourName')}</label><input id="st-name" class="input" value="${escapeHtml(u.name)}"/></div>
+          <div class="field"><label>${t('age')}</label><input id="st-age" type="number" class="input" value="${escapeHtml(u.age)}"/></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label>${t('petName')}</label><input id="st-petname" class="input" value="${escapeHtml(u.petName || 'Mochi')}"/></div>
+          <div class="field"><label>${t('langTitle')}</label>
+            <select id="st-lang" class="select">
+              <option value="id" ${u.lang==='id'?'selected':''}>Bahasa Indonesia</option>
+              <option value="en" ${u.lang==='en'?'selected':''}>English</option>
+              <option value="ar" ${u.lang==='ar'?'selected':''}>العربية (RTL)</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Mode Tampilan</label>
+          <div class="chip-group">
+            <button class="chip ${u.mode==='light'?'active':''}" onclick="setAppMode('light')">${t('modeLight')}</button>
+            <button class="chip ${u.mode==='dark'?'active':''}" onclick="setAppMode('dark')">${t('modeDark')}</button>
+            <button class="chip ${u.mode==='system'?'active':''}" onclick="setAppMode('system')">${t('modeSystem')}</button>
+          </div>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;margin:10px 0;">
+          <input type="checkbox" id="st-roam" ${u.showRoamingPet!==false?'checked':''}/> ${t('roamingPetLabel')}
+        </label>
+        <button class="btn btn-primary" style="width:100%;margin-bottom:16px;" onclick="saveSettingsProfile()">${t('save')} Pengaturan</button>
+        <strong style="font-size:13.5px;display:block;margin-bottom:8px;">${t('themesTitle')}</strong>
+        <div class="palette-grid">
+          ${PALETTES.map(p => `<button class="palette-tile ${u.theme===p.id?'active':''}" onclick="setAppTheme('${p.id}')">
+            <div class="palette-preview" style="background:${p.primary};color:${bestOnColor(p.primary)};"><span>Aa</span><span style="width:12px;height:12px;border-radius:50%;background:${p.accent};"></span></div>
+            <span style="font-size:11.5px;font-weight:700;">${p.name}</span>
+          </button>`).join('')}
+        </div>
+      `;
+    } else if (hubTab === 'about') {
+      body = `
+        <div style="text-align:center;margin-bottom:12px;">${svgLogo(64)}<h4 style="margin:6px 0 0;">Lifely by RivStudio</h4><p style="margin:2px 0;font-size:12.5px;color:var(--text-muted);">${t('tagline')}</p></div>
+        <p style="font-size:13.5px;"><strong>Lifely by RivStudio</strong> adalah teman harian untuk mencatat kebiasaan, tugas khusus hari ini, jurnal pribadi, dan tumbuh bersama hewan peliharaan virtualmu — semuanya 100% tersimpan aman offline di perangkatmu.</p>
+        <ul style="font-size:13px;padding-inline-start:18px;color:var(--text-muted);line-height:1.7;">
+          <li><strong>Kebiasaan Hari Ini:</strong> Mendukung multi-centang 1 per 1 (bisa dibatalkan kembali), counter, timer, dan input otomatis dari catatan simpel.</li>
+          <li><strong>Tugas Harian:</strong> Untuk kegiatan khusus tanggal tertentu lengkap dengan jam mulai/selesai, durasi, dan catatan.</li>
+          <li><strong>Foto Profil & Emoji:</strong> Ketuk logo Lifely → Pengguna untuk upload foto dari perangkat atau pilih emoji.</li>
+          <li><strong>30 Tema Warna:</strong> Otomatis menjaga kontras teks agar selalu jelas terbaca di mode terang maupun gelap.</li>
+        </ul>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+          <button class="btn btn-soft btn-sm" onclick="closeModal();replaySplash()">${t('replaySplash')}</button>
+          <button class="btn btn-primary btn-sm" onclick="closeModal();startTour()">${t('replayTour')}</button>
+        </div>
+      `;
+    } else {
+      body = `
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <canvas id="wrapped-canvas" width="540" height="720" style="width:100%;max-height:360px;object-fit:contain;border-radius:18px;border:1px solid var(--border);"></canvas>
+          <button class="btn btn-primary" onclick="downloadWrappedPng()">⬇️ Download PNG Wrapped</button>
+          <div class="row-2">
+            <button class="btn btn-soft btn-sm" onclick="exportJsonData()">${t('exportJson')}</button>
+            <button class="btn btn-soft btn-sm" onclick="window.print()">${t('printPdf')}</button>
+          </div>
+          <button class="btn btn-danger btn-sm" onclick="resetAllData()">${t('resetData')}</button>
+        </div>
+      `;
+    }
+
+    openModal('Lifely by RivStudio', `
+      <div class="tabs">
+        <button class="tab-btn ${hubTab==='users'?'active':''}" onclick="openLogoHub('users')">${t('logoHubUsers')}</button>
+        <button class="tab-btn ${hubTab==='settings'?'active':''}" onclick="openLogoHub('settings')">${t('logoHubSettings')}</button>
+        <button class="tab-btn ${hubTab==='about'?'active':''}" onclick="openLogoHub('about')">${t('logoHubAbout')}</button>
+        <button class="tab-btn ${hubTab==='wrapped'?'active':''}" onclick="openLogoHub('wrapped')">${t('logoHubWrapped')}</button>
+      </div>
+      ${body}
+    `);
+
+    if (hubTab === 'users') bindAvatarPicker('hub', u, () => { saveState(); renderMain(); });
+    if (hubTab === 'wrapped') drawWrappedCanvas();
+  }
+
+  window.switchActiveUser = id => { STATE.activeUserId = id; saveState(); applyUserEnvironment(); renderMain(); renderLogoHub(); };
+  window.setPetType = p => {
+    const u = getUser();
+    u.petType = p;
+    saveState();
+    renderMain();
+    petReact(`${u.petName || 'Mochi'}: Halo teman baru!`);
+  };
+  window.setRoomEnv = env => {
+    getUser().roomEnv = env;
+    saveState();
+    renderMain();
+  };
+  window.setPetShape = shape => {
+    getUser().petShape = shape;
+    saveState();
+    renderMain();
+  };
+  window.setPetAccessory = acc => {
+    getUser().petAccessory = acc;
+    saveState();
+    renderMain();
+  };
+  window.toggleRoomDecor = (id, unlockLv = 1) => {
+    const u = getUser();
+    const lv = getLevelInfo(u.xp).level;
+    if (lv < unlockLv) {
+      toast(`Dekorasi ini terbuka di Level ${unlockLv}!`);
+      return;
+    }
+    u.roomDecor = Array.isArray(u.roomDecor) ? u.roomDecor : [];
+    const idx = u.roomDecor.indexOf(id);
+    if (idx >= 0) u.roomDecor.splice(idx, 1);
+    else u.roomDecor.push(id);
+    saveState();
+    renderMain();
+  };
+  window.interactPet = action => {
+    const u = getUser();
+    const name = u.petName || 'Mochi';
+    if (action === 'feed') {
+      spawnConfetti();
+      petReact(`${name}: Nyam! Camilannya enak!`);
+      toast(`${name} kenyang & senang!`);
+    } else if (action === 'play') {
+      spawnConfetti();
+      petReact(`${name}: Yeay! Main lagi yuk!`);
+      toast(`Kamu bermain bersama ${name}!`);
+    } else {
+      petReact(`${name}: Purr~ Hangat banget!`);
+    }
+  };
+  window.setAppTheme = id => { getUser().theme = id; saveState(); applyUserEnvironment(); renderMain(); renderLogoHub(); };
+  window.setAppMode = m => { getUser().mode = m; saveState(); applyUserEnvironment(); renderMain(); renderLogoHub(); };
+  window.saveSettingsProfile = () => {
+    const u = getUser();
+    u.name = document.getElementById('st-name').value.trim() || u.name;
+    u.age = document.getElementById('st-age').value;
+    u.petName = document.getElementById('st-petname').value.trim() || 'Mochi';
+    u.lang = document.getElementById('st-lang').value;
+    u.showRoamingPet = document.getElementById('st-roam').checked;
+    saveState(); applyUserEnvironment(); renderMain(); toast('Pengaturan tersimpan!');
+  };
+  window.exportJsonData = () => {
+    const blob = new Blob([JSON.stringify(STATE, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'lifely-backup.json'; a.click();
+  };
+  window.resetAllData = () => {
+    localStorage.removeItem(STORAGE_KEY);
+    STATE = loadState();
+    closeModal();
+    obStep = 1;
+    showOnboarding();
+  };
+
+  function drawWrappedCanvas() {
+    const c = document.getElementById('wrapped-canvas');
+    if (!c) return;
+    const ctx = c.getContext('2d');
+    const u = getUser();
+    const lv = getLevelInfo(u.xp);
+    const prog = getTodayProgress();
+    const g = ctx.createLinearGradient(0, 0, 540, 720);
+    g.addColorStop(0, '#FFF6E8'); g.addColorStop(1, '#F2CFA6');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 540, 720);
+    ctx.fillStyle = '#3D2618'; ctx.textAlign = 'center';
+    ctx.font = '800 38px sans-serif'; ctx.fillText('Lifely Wrapped', 270, 96);
+    ctx.font = '700 18px sans-serif'; ctx.fillStyle = '#B86F35'; ctx.fillText('by RivStudio', 270, 128);
+
+    const drawStats = () => {
+      ctx.fillStyle = '#3D2618'; ctx.font = '800 28px sans-serif';
+      ctx.fillText(u.name || 'Sahabat', 270, 316);
+      ctx.font = '700 18px sans-serif'; ctx.fillStyle = '#705847';
+      ctx.fillText(`Level ${lv.level} • ${u.xp} XP • Teman: ${u.petName || 'Mochi'}`, 270, 348);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath(); ctx.roundRect(60, 390, 420, 210, 28); ctx.fill();
+      ctx.fillStyle = '#3D2618'; ctx.font = '800 44px sans-serif';
+      ctx.fillText(`${prog.done}/${prog.total}`, 165, 480);
+      ctx.fillText(`${u.streak || 0}🔥`, 375, 480);
+      ctx.font = '700 16px sans-serif'; ctx.fillStyle = '#705847';
+      ctx.fillText('Selesai Hari Ini', 165, 514);
+      ctx.fillText('Hari Beruntun', 375, 514);
+      ctx.font = '700 16px sans-serif'; ctx.fillStyle = '#8F6F58';
+      ctx.fillText(t('tagline'), 270, 668);
+    };
+
+    if (u.avatarType === 'image' && u.avatarImage) {
+      const img = new Image();
+      img.onload = () => {
+        ctx.save();
+        ctx.beginPath(); ctx.arc(270, 216, 62, 0, Math.PI * 2); ctx.clip();
+        ctx.drawImage(img, 208, 154, 124, 124);
+        ctx.restore();
+        drawStats();
+      };
+      img.src = u.avatarImage;
+    } else {
+      ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(270, 216, 62, 0, Math.PI * 2); ctx.fill();
+      ctx.font = '56px sans-serif'; ctx.fillText(u.avatarEmoji || '😊', 270, 236);
+      drawStats();
+    }
+  }
+  window.downloadWrappedPng = () => {
+    const c = document.getElementById('wrapped-canvas');
+    if (!c) return;
+    const a = document.createElement('a');
+    a.href = c.toDataURL('image/png'); a.download = 'lifely-wrapped.png'; a.click();
+    toast('PNG Wrapped berhasil diunduh!');
+  };
+
+  /* ============================================================
+     21. INTERACTIVE SPOTLIGHT GUIDED TOUR
+     ============================================================ */
+  const TOUR_STEPS = [
+    { sel: '#tour-greet', title: 'Selamat datang di Lifely!', text: 'Di sini kamu bisa melihat sapaan hangat dan mencatat perasaan harianmu.' },
+    { sel: '#tour-progress', title: 'Progress Hari Ini', text: 'Pantau kemajuan harianmu secara real-time. Setiap langkah kecil tetap bernilai!' },
+    { sel: '#tour-habits', title: 'Kebiasaan Hari Ini', text: 'Rutinitas berulangmu tampil di sini. Untuk multi-centang, klik kotak satu per satu (dan bisa dibatalkan).' },
+    { sel: '#tour-tasks', title: 'Tugas Harian', text: 'Tambahkan kegiatan khusus hari ini lengkap dengan jam, durasi, dan catatan.' },
+    { sel: '#roaming-pet', title: 'Teman Pet Kamu', text: 'Bisa digeser ke mana saja di layar! Ketuk untuk menyapanya.' }
+  ];
+
+  window.startTour = () => { tourIndex = 0; renderTourStep(); };
+  function renderTourStep() {
+    const ov = document.getElementById('tour-overlay');
+    const step = TOUR_STEPS[tourIndex];
+    const target = step ? document.querySelector(step.sel) : null;
+    if (!step || !target || target.offsetParent === null) { endTour(); return; }
+    ov.style.display = 'block';
+    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(() => {
+      const r = target.getBoundingClientRect();
+      const pad = 8;
+      const hole = document.getElementById('tour-hole');
+      const ring = document.getElementById('tour-ring');
+      [hole, ring].forEach(el => {
+        el.setAttribute('x', Math.max(0, r.left - pad));
+        el.setAttribute('y', Math.max(0, r.top - pad));
+        el.setAttribute('width', r.width + pad * 2);
+        el.setAttribute('height', r.height + pad * 2);
+      });
+      const card = document.getElementById('tour-card');
+      const top = r.bottom + 14 + 170 < window.innerHeight ? r.bottom + 14 : Math.max(16, r.top - 175);
+      card.style.top = `${top}px`;
+      card.style.left = `${Math.max(16, Math.min(window.innerWidth - 346, r.left))}px`;
+      card.innerHTML = `
+        <div style="font-size:11.5px;font-weight:800;color:var(--primary);margin-bottom:4px;">${tourIndex + 1} / ${TOUR_STEPS.length}</div>
+        <h4 style="margin:0 0 6px;font-size:16px;font-weight:800;">${step.title}</h4>
+        <p style="margin:0 0 14px;font-size:13px;color:var(--text-muted);">${step.text}</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <button class="btn btn-soft btn-sm" onclick="endTour()">${t('tourSkip')}</button>
+          <div style="display:flex;gap:6px;">
+            ${tourIndex > 0 ? `<button class="btn btn-outline btn-sm" onclick="tourIndex--;renderTourStep()">${t('tourBack')}</button>` : ''}
+            <button class="btn btn-primary btn-sm" onclick="nextTourStep()">${tourIndex === TOUR_STEPS.length - 1 ? t('tourDone') : t('tourNext')}</button>
+          </div>
+        </div>
+      `;
+    }, 220);
+  }
+  window.renderTourStep = renderTourStep;
+  window.nextTourStep = () => { if (tourIndex < TOUR_STEPS.length - 1) { tourIndex++; renderTourStep(); } else endTour(); };
+  window.endTour = () => {
+    document.getElementById('tour-overlay').style.display = 'none';
+    getUser().tourDone = true;
+    saveState();
+  };
+
+  /* ============================================================
+     22. DRAGGABLE ROAMING PET
+     ============================================================ */
+  function initRoamingPetDrag() {
+    const rp = document.getElementById('roaming-pet');
+    if (!rp) return;
+    let dragging = false, moved = false, sx = 0, sy = 0, ox = 0, oy = 0;
+    const start = (cx, cy) => {
+      dragging = true; moved = false;
+      const r = rp.getBoundingClientRect();
+      sx = cx; sy = cy; ox = r.left; oy = r.top;
+      rp.style.right = 'auto'; rp.style.bottom = 'auto';
+      rp.style.left = `${ox}px`; rp.style.top = `${oy}px`;
+    };
+    const move = (cx, cy) => {
+      if (!dragging) return;
+      const dx = cx - sx, dy = cy - sy;
+      if (Math.hypot(dx, dy) > 6) moved = true;
+      const nx = Math.max(8, Math.min(window.innerWidth - 78, ox + dx));
+      const ny = Math.max(8, Math.min(window.innerHeight - 96, oy + dy));
+      rp.style.left = `${nx}px`; rp.style.top = `${ny}px`;
+    };
+    const end = () => {
+      if (dragging && !moved) {
+        const msgs = ['Semangat ya hari ini!', 'Satu langkah kecil tetap berarti!', 'Jangan lupa minum air!', 'Aku bangga sama kamu!'];
+        const m = msgs[Math.floor(Math.random() * msgs.length)];
+        petReact(`${getUser().petName || 'Mochi'}: ${m}`);
+      }
+      dragging = false;
+    };
+    rp.addEventListener('mousedown', e => start(e.clientX, e.clientY));
+    window.addEventListener('mousemove', e => move(e.clientX, e.clientY));
+    window.addEventListener('mouseup', end);
+    rp.addEventListener('touchstart', e => { const t0 = e.touches[0]; start(t0.clientX, t0.clientY); }, { passive: true });
+    window.addEventListener('touchmove', e => { if (dragging) { const t0 = e.touches[0]; move(t0.clientX, t0.clientY); } }, { passive: true });
+    window.addEventListener('touchend', end);
+  }
+
+  window.addEventListener('DOMContentLoaded', boot);
+})();
+</script>
+</body>
+</html>
