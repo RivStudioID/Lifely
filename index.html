@@ -3,7 +3,7 @@
 <head>
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="icon" type="image/png" href="apple-touch-icon.png">
-  <meta name="apple-mobile-web-app-title" content="Lifely">
+  <meta name="apple-mobile-web-app-title" content="CatatanCuan">
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>Lifely by RivStudio — Habit & Life Tracker</title>
@@ -765,7 +765,7 @@
       tagline: 'Track habits. Build routines. Grow your little world.',
       skip: 'Skip →',
       navHome: 'Home', navCal: 'Calendar', navAdd: 'Add', navInsights: 'Insights', navProfile: 'Profile',
-      goodMorning: 'Good morning', goodAfternoon: 'Good afternoon', goodEvening: 'Good evening', goodNight: 'Good night',
+      goodMorning: 'Good Morning', goodAfternoon: 'Good Afternoon', goodEvening: 'Good Evening', goodNight: 'Good Night',
       readyToday: 'Ready to make today feel light & meaningful?',
       howFeeling: 'How are you feeling today?',
       aiNoteTitle: 'Lifely Note', aiRefresh: 'Refresh',
@@ -2278,6 +2278,7 @@
         <div class="logo-text"><strong>Lifely</strong><span class="logo-sub">Habit Tracker</span><span>by RivStudio</span></div>
       </button>
       <div style="display:flex;align-items:center;gap:8px;margin-inline-start:auto;">
+        <button class="btn-icon" onclick="openLogoHub('wrapped')" title="Lifely Wrapped">${svgIcon('gift', 18)}</button>
         <span class="pill pill-primary">${svgIcon('flame',14)} ${u.streak || 0}</span>
         <button class="btn-icon" onclick="toggleDarkMode()" title="Mode Terang/Gelap">${svgIcon(isDark ? 'sun' : 'moon', 18)}</button>
         <button onclick="openLogoHub('users')" title="Profil & Pengaturan" style="display:inline-flex;">${renderAvatarHtml(u, 36)}</button>
@@ -2897,6 +2898,99 @@
     `;
   }
 
+  window.setPetType = type => {
+    const u = getUser();
+    u.petType = type;
+    saveState();
+    renderMain();
+  };
+
+  window.setPetShape = shape => {
+    const u = getUser();
+    u.petShape = shape;
+    saveState();
+    renderMain();
+  };
+
+  window.setPetAccessory = acc => {
+    const u = getUser();
+    u.petAccessory = acc;
+    saveState();
+    renderMain();
+  };
+
+  window.setRoomEnv = env => {
+    const u = getUser();
+    u.roomEnv = env;
+    saveState();
+    renderMain();
+  };
+
+  window.toggleRoomDecor = (id, unlockLv) => {
+    const u = getUser();
+    const lv = getLevelInfo(u.xp).level;
+    if (lv < unlockLv) {
+      toast(`Dekorasi ini terbuka di Level ${unlockLv}. Terus semangat!`);
+      return;
+    }
+    u.roomDecor = Array.isArray(u.roomDecor) ? u.roomDecor : [];
+    const idx = u.roomDecor.indexOf(id);
+    if (idx >= 0) u.roomDecor.splice(idx, 1);
+    else u.roomDecor.push(id);
+    saveState();
+    renderMain();
+  };
+
+  window.interactPet = action => {
+    const u = getUser();
+    const petName = u.petName || 'Mochi';
+    const actor = document.getElementById('room-pet-actor');
+    const fx = document.getElementById('room-action-fx');
+
+    if (actor) {
+      actor.classList.remove('pet-happy');
+      void actor.offsetWidth;
+      actor.classList.add('pet-happy');
+    }
+
+    if (fx) {
+      if (action === 'pet') {
+        fx.innerHTML = `<div class="fx-hand">
+          <svg width="52" height="52" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18 34V18a4 4 0 0 1 8 0v10M26 28V14a4 4 0 0 1 8 0v14M34 28V16a4 4 0 0 1 8 0v14M42 30v-8a4 4 0 0 1 8 0v18c0 10-7 18-17 18h-4c-7 0-12-4-16-10l-5-8a4 4 0 0 1 6-5l4 5V34z" fill="#FFE0C8" stroke="#3D2618" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>`;
+      } else if (action === 'feed') {
+        fx.innerHTML = `<div class="fx-treat">
+          <svg width="42" height="42" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="24" cy="24" r="16" fill="#D99B66" stroke="#3D2618" stroke-width="3"/>
+            <circle cx="18" cy="18" r="2.6" fill="#4A2C1A"/>
+            <circle cx="29" cy="19" r="2.2" fill="#4A2C1A"/>
+            <circle cx="22" cy="29" r="2.8" fill="#4A2C1A"/>
+            <circle cx="31" cy="28" r="2.1" fill="#4A2C1A"/>
+          </svg>
+        </div>`;
+      } else if (action === 'play') {
+        fx.innerHTML = `<div class="fx-toy">
+          <svg width="48" height="58" viewBox="0 0 48 58" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="24" y1="0" x2="24" y2="28" stroke="#3D2618" stroke-width="2.5" stroke-dasharray="4 3"/>
+            <circle cx="24" cy="36" r="13" fill="#FF7AA2" stroke="#3D2618" stroke-width="3"/>
+            <path d="M13 33c7 1 15 5 20 11M15 43c6-5 13-9 21-10" stroke="#FFD1DC" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </div>`;
+      }
+      setTimeout(() => { if (fx) fx.innerHTML = ''; }, 1350);
+    }
+
+    const msg = action === 'feed'
+      ? `Nyam! ${petName} suka banget camilannya!`
+      : action === 'play'
+      ? `Yeay! ${petName} senang diajak main!`
+      : `Prrr... ${petName} merasa disayang!`;
+    petReact(msg);
+    toast(msg, 2000);
+  };
+
   /* ============================================================
      20. MODALS: HABIT (MANUAL & AUTO), TASK (NO PRIORITY!), LOGO HUB
      ============================================================ */
@@ -3178,16 +3272,20 @@
     } else {
       body = `
         <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+          <div class="chip-group" style="justify-content:center;">
+            <button type="button" class="chip ${wrappedStyle==='cozy'?'active':''}" onclick="setWrappedStyle('cozy')">Cozy Card</button>
+            <button type="button" class="chip ${wrappedStyle==='glass'?'active':''}" onclick="setWrappedStyle('glass')">Story Glass</button>
+            <button type="button" class="chip ${wrappedStyle==='bold'?'active':''}" onclick="setWrappedStyle('bold')">Bold Stats</button>
+          </div>
           <canvas id="wrapped-canvas" width="540" height="720" style="width:100%;max-width:300px;border-radius:18px;border:1px solid var(--border);box-shadow:var(--shadow-md);"></canvas>
-          <button class="btn btn-primary" style="width:100%;" onclick="downloadWrappedPng()">⬇️ Unduh PNG Wrapped</button>
+          <button type="button" class="btn btn-primary" style="width:100%;" onclick="downloadWrappedPng()">⬇️ Unduh PNG Wrapped</button>
           <div style="display:flex;gap:8px;flex-wrap:wrap;width:100%;">
-            <button class="btn btn-soft btn-sm" style="flex:1;" onclick="exportJsonData()">${t('exportJson')}</button>
-            <button class="btn btn-danger btn-sm" style="flex:1;" onclick="resetAllData()">${t('resetData')}</button>
+            <button type="button" class="btn btn-soft btn-sm" style="flex:1;" onclick="exportJsonData()">${t('exportJson')}</button>
+            <button type="button" class="btn btn-danger btn-sm" style="flex:1;" onclick="resetAllData()">${t('resetData')}</button>
           </div>
         </div>
       `;
     }
-
     openModal('Lifely — Habit Tracker', `
       <div class="tabs">
         <button type="button" class="tab-btn ${hubTab==='users'?'active':''}" onclick="openLogoHub('users')">${t('logoHubUsers')}</button>
@@ -3197,133 +3295,206 @@
       </div>
       ${body}
     `);
-
     if (hubTab === 'users') {
       bindAvatarPicker('hub', u, () => { saveState(); renderMain(); });
-    } else if (hubTab === 'wrapped') {
-      setTimeout(drawWrappedCanvas, 50);
+    }
+    if (hubTab === 'wrapped') {
+      setTimeout(drawWrappedCanvas, 30);
     }
   }
-  window.switchActiveUser = id => {
-    const target = STATE.users.find(u => u.id === id);
-    if (!target) return;
-    STATE.activeUserId = id;
-    saveState();
-    applyUserEnvironment();
-    renderMain();
+
+  let wrappedStyle = 'cozy';
+  window.setWrappedStyle = s => {
+    wrappedStyle = s;
     renderLogoHub();
-    toast(`Beralih ke akun ${target.name}!`);
   };
-  window.createNewUserAccount = () => {
-    const newUser = createEmptyUser({
-      name: `Pengguna ${STATE.users.length + 1}`,
-      avatarEmoji: '🌟',
-      petName: PET_NAME_POOL[Math.floor(Math.random() * PET_NAME_POOL.length)],
-      theme: getUser().theme || 'teddy',
-      mode: getUser().mode || 'light',
-      lang: getUser().lang || 'id',
-      onboarded: true,
-      tourDone: true
-    });
-    STATE.users.push(newUser);
-    STATE.activeUserId = newUser.id;
-    saveState();
-    applyUserEnvironment();
-    renderMain();
-    renderLogoHub();
-    toast(`Akun baru "${newUser.name}" dibuat & aktif!`);
-  };
-  window.setPetType = p => {
+
+  function drawWrappedCanvas() {
+    const c = document.getElementById('wrapped-canvas');
+    if (!c) return;
+    const ctx = c.getContext('2d');
     const u = getUser();
-    u.petType = p;
-    saveState();
-    renderMain();
-    petReact(`${u.petName || 'Mochi'}: Halo teman baru!`);
-  };
-  window.setRoomEnv = env => {
-    getUser().roomEnv = env;
-    saveState();
-    renderMain();
-  };
-  window.setPetShape = shape => {
-    getUser().petShape = shape;
-    saveState();
-    renderMain();
-  };
-  window.setPetAccessory = acc => {
-    getUser().petAccessory = acc;
-    saveState();
-    renderMain();
-  };
-  window.toggleRoomDecor = (id, unlockLv = 1) => {
-    const u = getUser();
-    const lv = getLevelInfo(u.xp).level;
-    if (lv < unlockLv) {
-      toast(`Dekorasi ini terbuka di Level ${unlockLv}!`);
-      return;
-    }
-    u.roomDecor = Array.isArray(u.roomDecor) ? u.roomDecor : [];
-    const idx = u.roomDecor.indexOf(id);
-    if (idx >= 0) u.roomDecor.splice(idx, 1);
-    else u.roomDecor.push(id);
-    saveState();
-    renderMain();
-  };
-  window.interactPet = action => {
-    const u = getUser();
-    const name = u.petName || 'Mochi';
-    const fx = document.getElementById('room-action-fx');
-    const actor = document.getElementById('room-pet-actor');
-    if (actor) {
-      actor.classList.remove('pet-happy');
-      void actor.offsetWidth;
-      actor.classList.add('pet-happy');
-    }
-    if (fx) {
-      fx.innerHTML = '';
-      void fx.offsetWidth;
-      if (action === 'pet') {
-        fx.innerHTML = `<div class="fx-hand">
-          <svg width="52" height="52" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M18 36V18a4 4 0 1 1 8 0v12M26 26V14a4 4 0 1 1 8 0v14M34 26V16a4 4 0 1 1 8 0v16M42 28V22a4 4 0 1 1 8 0v18c0 10-7 16-16 16H26c-7 0-12-5-14-12l-3-8a4 4 0 0 1 7-4l2 4" fill="#FFD9BD" stroke="#3D2618" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </div>`;
-      } else if (action === 'feed') {
-        fx.innerHTML = `<div class="fx-treat">
-          <svg width="44" height="44" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="24" cy="24" r="17" fill="#D98A4E" stroke="#3D2618" stroke-width="3"/>
-            <circle cx="17" cy="18" r="2.8" fill="#3D2618"/>
-            <circle cx="29" cy="16" r="2.4" fill="#3D2618"/>
-            <circle cx="23" cy="27" r="3" fill="#3D2618"/>
-            <circle cx="32" cy="28" r="2.2" fill="#3D2618"/>
-            <circle cx="16" cy="30" r="2" fill="#3D2618"/>
-          </svg>
-        </div>`;
-      } else if (action === 'play') {
-        fx.innerHTML = `<div class="fx-toy">
-          <svg width="48" height="60" viewBox="0 0 48 60" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <line x1="24" y1="0" x2="24" y2="30" stroke="#3D2618" stroke-width="2.5" stroke-dasharray="3 2"/>
-            <circle cx="24" cy="40" r="14" fill="#E0648B" stroke="#3D2618" stroke-width="2.8"/>
-            <path d="M13 36Q24 42 35 34M12 44Q24 38 36 45" stroke="#FFF0F3" stroke-width="2.2" stroke-linecap="round"/>
-          </svg>
-        </div>`;
-      }
-      setTimeout(() => { if (fx) fx.innerHTML = ''; }, 1350);
-    }
-    if (action === 'feed') {
-      spawnConfetti();
-      petReact(`${name}: Nyam! Camilannya enak!`);
-      toast(`${name} kenyang & senang!`);
-    } else if (action === 'play') {
-      spawnConfetti();
-      petReact(`${name}: Yeay! Main lagi yuk!`);
-      toast(`Kamu bermain bersama ${name}!`);
+    const lv = getLevelInfo(u.xp);
+    const prog = getTodayProgress();
+    const pal = PALETTES.find(p => p.id === (u.theme || 'teddy')) || PALETTES[0];
+    const isDark = document.documentElement.dataset.mode === 'dark';
+    const bg1 = isDark ? mixHex('#141316', pal.primary, 0.22) : pal.bg;
+    const bg2 = isDark ? mixHex('#1F1D22', pal.accent, 0.18) : mixHex(pal.bg, pal.primary, 0.26);
+    const cardBg = isDark ? 'rgba(255,255,255,0.09)' : 'rgba(255,255,255,0.92)';
+    const textMain = isDark ? '#F6F1EC' : pal.text;
+    const textSub = isDark ? 'rgba(246,241,236,0.75)' : mixHex(pal.text, pal.bg, 0.35);
+
+    // Background per style
+    ctx.clearRect(0, 0, 540, 720);
+    if (wrappedStyle === 'bold') {
+      const g = ctx.createLinearGradient(0, 0, 540, 720);
+      g.addColorStop(0, pal.primary);
+      g.addColorStop(1, mixHex(pal.primary, '#181311', 0.45));
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 540, 720);
+      // Decorative circles
+      ctx.fillStyle = pal.accent;
+      ctx.globalAlpha = 0.18;
+      ctx.beginPath(); ctx.arc(470, 100, 140, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(70, 620, 160, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+    } else if (wrappedStyle === 'glass') {
+      const g = ctx.createLinearGradient(0, 0, 540, 720);
+      g.addColorStop(0, bg1);
+      g.addColorStop(0.5, mixHex(pal.accent, bg1, 0.55));
+      g.addColorStop(1, bg2);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 540, 720);
+      ctx.fillStyle = cardBg;
+      ctx.beginPath(); ctx.roundRect(36, 40, 468, 640, 36); ctx.fill();
+      ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.2)' : 'rgba(255,255,255,0.85)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
     } else {
-      petReact(`${name}: Purr~ Hangat banget!`);
+      const g = ctx.createLinearGradient(0, 0, 540, 720);
+      g.addColorStop(0, bg1);
+      g.addColorStop(1, bg2);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 540, 720);
+    }
+
+    const headerText = wrappedStyle === 'bold' ? bestOnColor(pal.primary) : textMain;
+    const subText = wrappedStyle === 'bold' ? 'rgba(255,255,255,0.82)' : textSub;
+
+    // Header
+    ctx.textAlign = 'center';
+    ctx.fillStyle = headerText;
+    ctx.font = '800 38px sans-serif';
+    ctx.fillText('Lifely Wrapped', 270, 96);
+    ctx.font = '700 17px sans-serif';
+    ctx.fillStyle = subText;
+    ctx.fillText('Habit Tracker • by RivStudio', 270, 124);
+
+    const drawStats = () => {
+      ctx.fillStyle = headerText;
+      ctx.font = '800 28px sans-serif';
+      ctx.fillText(u.name || 'Sahabat', 270, 310);
+      ctx.font = '700 16px sans-serif';
+      ctx.fillStyle = subText;
+      ctx.fillText(`Level ${lv.level} • ${u.xp} XP • Pet: ${u.petName || 'Mochi'}`, 270, 340);
+
+      // Progress Bar
+      ctx.fillStyle = wrappedStyle === 'bold' ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.08)';
+      ctx.beginPath(); ctx.roundRect(80, 362, 380, 14, 99); ctx.fill();
+      ctx.fillStyle = wrappedStyle === 'bold' ? pal.accent : pal.primary;
+      ctx.beginPath(); ctx.roundRect(80, 362, Math.max(14, (prog.pct / 100) * 380), 14, 99); ctx.fill();
+
+      // Stat Boxes
+      const totalDone = Object.values(u.habitLogs || {}).reduce((acc, day) => acc + Object.values(day).filter(l => l.done).length, 0);
+      const tasksDone = (u.tasks || []).filter(tk => tk.done).length;
+      const stats = [
+        { label: 'Hari Ini', val: `${prog.done}/${prog.total}` },
+        { label: 'Streak', val: `${u.streak || 0}🔥` },
+        { label: 'Total Kebiasaan', val: `${totalDone}` },
+        { label: 'Tugas Selesai', val: `${tasksDone}` }
+      ];
+      const boxFill = wrappedStyle === 'bold' ? 'rgba(255,255,255,0.14)' : cardBg;
+      const boxText = wrappedStyle === 'bold' ? '#FFFFFF' : textMain;
+      const boxSub = wrappedStyle === 'bold' ? 'rgba(255,255,255,0.78)' : textSub;
+
+      stats.forEach((st, idx) => {
+        const col = idx % 2, row = Math.floor(idx / 2);
+        const bx = 66 + col * 212;
+        const by = 402 + row * 108;
+        ctx.fillStyle = boxFill;
+        ctx.beginPath(); ctx.roundRect(bx, by, 196, 94, 22); ctx.fill();
+        ctx.fillStyle = boxText;
+        ctx.font = '800 32px sans-serif';
+        ctx.fillText(st.val, bx + 98, by + 48);
+        ctx.fillStyle = boxSub;
+        ctx.font = '700 13.5px sans-serif';
+        ctx.fillText(st.label, bx + 98, by + 74);
+      });
+
+      // Mood & Tagline footer
+      const tdMood = MOODS.find(m => m.id === (u.moods || {})[todayStr()]);
+      ctx.fillStyle = subText;
+      ctx.font = '700 15px sans-serif';
+      if (tdMood) ctx.fillText(`Mood hari ini: ${tdMood.label}`, 270, 636);
+      ctx.fillStyle = headerText;
+      ctx.font = '700 14.5px sans-serif';
+      ctx.fillText(t('tagline'), 270, 666);
+    };
+
+    if (u.avatarType === 'image' && u.avatarImage) {
+      const img = new Image();
+      img.onload = () => {
+        ctx.save();
+        ctx.beginPath(); ctx.arc(270, 214, 60, 0, Math.PI * 2); ctx.clip();
+        ctx.drawImage(img, 210, 154, 120, 120);
+        ctx.restore();
+        ctx.strokeStyle = pal.accent; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(270, 214, 62, 0, Math.PI * 2); ctx.stroke();
+        drawStats();
+      };
+      img.onerror = () => drawStats();
+      img.src = u.avatarImage;
+    } else {
+      ctx.fillStyle = wrappedStyle === 'bold' ? 'rgba(255,255,255,0.2)' : '#FFFFFF';
+      ctx.beginPath(); ctx.arc(270, 214, 60, 0, Math.PI * 2); ctx.fill();
+      ctx.font = '56px sans-serif'; ctx.fillText(u.avatarEmoji || '😊', 270, 234);
+      drawStats();
+    }
+  }
+
+  window.downloadWrappedPng = () => {
+    const c = document.getElementById('wrapped-canvas');
+    if (!c) { toast('Buka tab Wrapped dulu ya.'); return; }
+    const triggerDownload = (url) => {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `lifely-wrapped-${wrappedStyle}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      toast('PNG Wrapped berhasil diunduh!');
+    };
+    try {
+      if (c.toBlob) {
+        c.toBlob(blob => {
+          if (blob) {
+            const url = URL.createObjectURL(blob);
+            triggerDownload(url);
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+          } else {
+            triggerDownload(c.toDataURL('image/png'));
+          }
+        }, 'image/png');
+      } else {
+        triggerDownload(c.toDataURL('image/png'));
+      }
+    } catch (e) {
+      toast('Gagal mengunduh PNG. Coba gunakan emoji jika memakai foto.');
     }
   };
   window.setAppTheme = id => { getUser().theme = id; saveState(); applyUserEnvironment(); renderMain(); renderLogoHub(); };
   window.setAppMode = m => { getUser().mode = m; saveState(); applyUserEnvironment(); renderMain(); renderLogoHub(); };
+  window.switchActiveUser = id => {
+    const found = STATE.users.find(x => x.id === id);
+    if (!found) return;
+    STATE.activeUserId = found.id;
+    saveState();
+    applyUserEnvironment();
+    renderMain();
+    renderLogoHub();
+    toast(`Beralih ke akun ${found.name}`);
+  };
+  window.createNewUserAccount = () => {
+    const count = STATE.users.length + 1;
+    const nu = createEmptyUser({ name: `Pengguna ${count}`, onboarded: true, tourDone: true });
+    STATE.users.push(nu);
+    STATE.activeUserId = nu.id;
+    saveState();
+    applyUserEnvironment();
+    renderMain();
+    renderLogoHub();
+    toast(`Akun baru "${nu.name}" berhasil dibuat!`);
+  };
   window.saveSettingsProfile = () => {
     const u = getUser();
     u.name = document.getElementById('st-name').value.trim() || u.name;
@@ -3344,61 +3515,6 @@
     closeModal();
     obStep = 1;
     showOnboarding();
-  };
-
-  function drawWrappedCanvas() {
-    const c = document.getElementById('wrapped-canvas');
-    if (!c) return;
-    const ctx = c.getContext('2d');
-    const u = getUser();
-    const lv = getLevelInfo(u.xp);
-    const prog = getTodayProgress();
-    const g = ctx.createLinearGradient(0, 0, 540, 720);
-    g.addColorStop(0, '#FFF6E8'); g.addColorStop(1, '#F2CFA6');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, 540, 720);
-    ctx.fillStyle = '#3D2618'; ctx.textAlign = 'center';
-    ctx.font = '800 38px sans-serif'; ctx.fillText('Lifely Wrapped', 270, 90);
-    ctx.font = '700 17px sans-serif'; ctx.fillStyle = '#705847'; ctx.fillText('Habit Tracker', 270, 116);
-    ctx.font = '700 16px sans-serif'; ctx.fillStyle = '#B86F35'; ctx.fillText('by RivStudio', 270, 138);
-    const drawStats = () => {
-      ctx.fillStyle = '#3D2618'; ctx.font = '800 28px sans-serif';
-      ctx.fillText(u.name || 'Sahabat', 270, 316);
-      ctx.font = '700 18px sans-serif'; ctx.fillStyle = '#705847';
-      ctx.fillText(`Level ${lv.level} • ${u.xp} XP • Teman: ${u.petName || 'Mochi'}`, 270, 348);
-      ctx.fillStyle = '#FFFFFF';
-      ctx.beginPath(); ctx.roundRect(60, 390, 420, 210, 28); ctx.fill();
-      ctx.fillStyle = '#3D2618'; ctx.font = '800 44px sans-serif';
-      ctx.fillText(`${prog.done}/${prog.total}`, 165, 480);
-      ctx.fillText(`${u.streak || 0}🔥`, 375, 480);
-      ctx.font = '700 16px sans-serif'; ctx.fillStyle = '#705847';
-      ctx.fillText('Selesai Hari Ini', 165, 514);
-      ctx.fillText('Hari Beruntun', 375, 514);
-      ctx.font = '700 16px sans-serif'; ctx.fillStyle = '#8F6F58';
-      ctx.fillText(t('tagline'), 270, 668);
-    };
-
-    if (u.avatarType === 'image' && u.avatarImage) {
-      const img = new Image();
-      img.onload = () => {
-        ctx.save();
-        ctx.beginPath(); ctx.arc(270, 216, 62, 0, Math.PI * 2); ctx.clip();
-        ctx.drawImage(img, 208, 154, 124, 124);
-        ctx.restore();
-        drawStats();
-      };
-      img.src = u.avatarImage;
-    } else {
-      ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(270, 216, 62, 0, Math.PI * 2); ctx.fill();
-      ctx.font = '56px sans-serif'; ctx.fillText(u.avatarEmoji || '😊', 270, 236);
-      drawStats();
-    }
-  }
-  window.downloadWrappedPng = () => {
-    const c = document.getElementById('wrapped-canvas');
-    if (!c) return;
-    const a = document.createElement('a');
-    a.href = c.toDataURL('image/png'); a.download = 'lifely-wrapped.png'; a.click();
-    toast('PNG Wrapped berhasil diunduh!');
   };
 
   /* ============================================================
