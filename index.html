@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="id" dir="ltr" data-theme="teddy" data-mode="light">
 <head>
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<link rel="icon" type="image/png" href="apple-touch-icon.png">
-<meta name="apple-mobile-web-app-title" content="Lifely">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="CatatanCuan">
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>Lifely by RivStudio — Habit & Life Tracker</title>
@@ -111,7 +111,8 @@
   }
   .splash-brand { margin-top: 8px; opacity: 0; transform: translateY(10px); animation: fadeUp 500ms 1550ms ease forwards; }
   .splash-brand h1 { margin: 0; font-size: 32px; font-weight: 800; letter-spacing: -0.5px; color: #3D2618; }
-  .splash-brand .by-riv { font-size: 13px; font-weight: 700; color: #C27B43; letter-spacing: 0.4px; margin-top: 2px; }
+  .splash-brand .splash-sub { font-size: 13px; font-weight: 700; color: #705847; margin-top: 1px; letter-spacing: 0.3px; }
+  .splash-brand .by-riv { font-size: 12px; font-weight: 700; color: #C27B43; letter-spacing: 0.4px; margin-top: 2px; }
   .splash-brand p { margin: 8px 0 0; font-size: 14px; color: #705847; max-width: 280px; }
   .splash-skip {
     position: absolute; bottom: 28px; padding: 10px 20px; border-radius: 99px;
@@ -206,6 +207,7 @@
   }
   .logo-btn:hover { background: var(--card-2); transform: translateY(-1px); }
   .logo-text strong { display: block; font-size: 17px; font-weight: 800; line-height: 1.05; color: var(--text); }
+  .logo-text .logo-sub { display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); line-height: 1.15; }
   .logo-text span { display: block; font-size: 10.5px; font-weight: 700; color: var(--primary); letter-spacing: 0.2px; }
 
   /* ============ CARDS & UI PRIMITIVES ============ */
@@ -496,11 +498,54 @@
     display: flex; align-items: flex-end; justify-content: center; padding-bottom: 18px;
   }
   .room-prop {
-    position: absolute; font-size: 26px; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.16));
+    position: absolute; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.14));
     transition: transform 240ms cubic-bezier(.2,1.4,.4,1), opacity 220ms ease;
-    pointer-events: none;
+    pointer-events: none; display: flex; align-items: flex-end; justify-content: center;
   }
   .room-prop.locked { opacity: 0.25; filter: grayscale(1); }
+  .room-action-fx {
+    position: absolute; inset: 0; z-index: 6; pointer-events: none;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .fx-hand {
+    position: absolute; top: 34%; left: 50%; margin-left: -26px;
+    animation: strokeHand 1.15s ease-in-out forwards;
+    filter: drop-shadow(0 4px 8px rgba(61,38,24,0.22));
+  }
+  .fx-treat {
+    position: absolute; top: 20%; left: 50%; margin-left: -20px;
+    animation: feedTreat 1.25s cubic-bezier(.2,.8,.3,1) forwards;
+    filter: drop-shadow(0 4px 8px rgba(61,38,24,0.2));
+  }
+  .fx-toy {
+    position: absolute; top: 18%; left: 50%; margin-left: -24px;
+    transform-origin: 24px -12px;
+    animation: swingToy 1.3s ease-in-out forwards;
+    filter: drop-shadow(0 4px 8px rgba(61,38,24,0.2));
+  }
+  @keyframes strokeHand {
+    0% { opacity: 0; transform: translate(-18px, -10px) rotate(-14deg); }
+    18% { opacity: 1; transform: translate(-14px, 0) rotate(-10deg); }
+    38% { opacity: 1; transform: translate(14px, 4px) rotate(10deg); }
+    58% { opacity: 1; transform: translate(-14px, 2px) rotate(-10deg); }
+    78% { opacity: 1; transform: translate(12px, 4px) rotate(8deg); }
+    100% { opacity: 0; transform: translate(0, -12px) rotate(0deg); }
+  }
+  @keyframes feedTreat {
+    0% { opacity: 0; transform: translateY(-24px) scale(0.8) rotate(-12deg); }
+    22% { opacity: 1; transform: translateY(8px) scale(1.05) rotate(8deg); }
+    55% { opacity: 1; transform: translateY(42px) scale(0.95) rotate(-6deg); }
+    80% { opacity: 1; transform: translateY(50px) scale(0.55) rotate(10deg); }
+    100% { opacity: 0; transform: translateY(56px) scale(0.2) rotate(0deg); }
+  }
+  @keyframes swingToy {
+    0% { opacity: 0; transform: rotate(-28deg); }
+    18% { opacity: 1; transform: rotate(24deg); }
+    36% { opacity: 1; transform: rotate(-22deg); }
+    54% { opacity: 1; transform: rotate(18deg); }
+    74% { opacity: 1; transform: rotate(-12deg); }
+    100% { opacity: 0; transform: rotate(0deg) translateY(-10px); }
+  }
   .pet-bounce { animation: petIdle 2.6s ease-in-out infinite; cursor: pointer; }
   .pet-happy { animation: petJump 520ms cubic-bezier(.2,1.5,.4,1) !important; }
   @keyframes petIdle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
@@ -599,6 +644,7 @@
   </div>
   <div class="splash-brand">
     <h1>Lifely</h1>
+    <div class="splash-sub">Habit Tracker</div>
     <div class="by-riv">by RivStudio</div>
     <p id="splash-tagline">Catat kebiasaan. Bangun rutinitas. Tumbuhkan duniamu.</p>
   </div>
@@ -657,7 +703,7 @@
       tagline: 'Catat kebiasaan. Bangun rutinitas. Tumbuhkan duniamu.',
       skip: 'Lewati →',
       navHome: 'Beranda', navCal: 'Kalender', navAdd: 'Tambah', navInsights: 'Wawasan', navProfile: 'Profil',
-      goodMorning: 'Selamat pagi', goodAfternoon: 'Selamat siang', goodEvening: 'Selamat sore', goodNight: 'Selamat malam',
+      goodMorning: 'Selamat Pagi', goodAfternoon: 'Selamat Siang', goodEvening: 'Selamat Sore', goodNight: 'Selamat Malam',
       readyToday: 'Siap bikin hari ini terasa ringan & bermakna?',
       howFeeling: 'Bagaimana perasaanmu hari ini?',
       aiNoteTitle: 'Catatan Lifely', aiRefresh: 'Acak lagi',
@@ -991,53 +1037,111 @@
     { id: 'mochi', label: 'Mochi Round', rx: 29, ry: 21, cy: 48 }
   ];
   const ROOM_DECOR_ITEMS = [
-    { id: 'bookshelf', label: 'Rak Buku', icon: '📚', unlockLv: 1, style: 'right:14px;bottom:34px;font-size:30px;' },
-    { id: 'fern', label: 'Tanaman Pot', icon: '🪴', unlockLv: 1, style: 'left:16px;bottom:32px;font-size:28px;' },
-    { id: 'lights', label: 'Lampu Gantung', icon: '✨', unlockLv: 2, style: 'top:12px;right:18px;font-size:22px;' },
-    { id: 'desk', label: 'Meja Vinyl', icon: '🎛️', unlockLv: 2, style: 'left:54px;bottom:32px;font-size:24px;' },
-    { id: 'rug', label: 'Karpet Cozy', icon: '🧶', unlockLv: 3, style: 'bottom:10px;font-size:26px;' },
-    { id: 'sunbeam', label: 'Cahaya Pagi', icon: '🌤️', unlockLv: 3, style: 'top:10px;left:16px;font-size:24px;' },
-    { id: 'frame', label: 'Bingkai Seni', icon: '🖼️', unlockLv: 4, style: 'top:48px;left:14px;font-size:22px;' },
-    { id: 'lamp', label: 'Lampu Lantai', icon: '🏮', unlockLv: 5, style: 'right:56px;bottom:34px;font-size:25px;' }
-  ];
-  const PET_NAME_POOL = ['Mochi','Kiko','Milo','Boba','Nori','Pipo','Lulu','Tofu','Cici','Choco','Sora','Yuki'];
-  const DEFAULT_CATEGORIES = ['Kesehatan','Olahraga','Belajar','Kerja','Pribadi','Wellness','Keuangan','Membaca','Sosial','Rumah'];
-  const MOODS = [
-    { id: 'amazing', label: 'Luar Biasa', color: '#2E9E6B' },
-    { id: 'great', label: 'Senang', color: '#4EA87E' },
-    { id: 'good', label: 'Baik', color: '#78B85C' },
-    { id: 'normal', label: 'Biasa', color: '#D9922B' },
-    { id: 'bad', label: 'Kurang Oke', color: '#E07952' },
-    { id: 'terrible', label: 'Berat', color: '#D64550' },
-    { id: 'angry', label: 'Kesal', color: '#B8324B' }
-  ];
-  const DAYS_SHORT = ['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
-  const ROOM_ENVS = [
-    { id: 'cozy', name: 'Kamar Hangat', bg: 'linear-gradient(180deg, #FFF7EB 0%, #F2DFC6 100%)' },
-    { id: 'study', name: 'Ruang Belajar', bg: 'linear-gradient(180deg, #EDF4FA 0%, #D3E5F5 100%)' },
-    { id: 'garden', name: 'Taman Mini', bg: 'linear-gradient(180deg, #EEF8F0 0%, #CBE8D2 100%)' },
-    { id: 'cafe', name: 'Kafe Cozy', bg: 'linear-gradient(180deg, #FBF2E9 0%, #E7CEB5 100%)' },
-    { id: 'galaxy', name: 'Galaksi', bg: 'linear-gradient(180deg, #1E1833 0%, #382B63 100%)' }
+    { id: 'bookshelf', label: 'Rak Buku', icon: '📚', unlockLv: 1, style: 'right:12px;bottom:22px;width:66px;height:108px;' },
+    { id: 'fern', label: 'Tanaman Pot', icon: '🪴', unlockLv: 1, style: 'left:12px;bottom:20px;width:58px;height:86px;' },
+    { id: 'lights', label: 'Lampu Gantung', icon: '✨', unlockLv: 2, style: 'top:0;left:0;right:0;height:44px;' },
+    { id: 'desk', label: 'Meja Vinyl', icon: '🎛️', unlockLv: 2, style: 'left:66px;bottom:22px;width:72px;height:66px;' },
+    { id: 'rug', label: 'Karpet Cozy', icon: '🧶', unlockLv: 3, style: 'bottom:6px;left:50%;transform:translateX(-50%);width:170px;height:36px;' },
+    { id: 'sunbeam', label: 'Cahaya Pagi', icon: '🌤️', unlockLv: 3, style: 'top:0;left:28%;width:180px;height:180px;' },
+    { id: 'frame', label: 'Bingkai Seni', icon: '🖼️', unlockLv: 4, style: 'top:36px;left:24px;width:52px;height:60px;' },
+    { id: 'lamp', label: 'Lampu Lantai', icon: '🏮', unlockLv: 5, style: 'right:76px;bottom:22px;width:46px;height:112px;' }
   ];
 
-  function svgLogo(size = 40) {
-    return `<svg width="${size}" height="${size}" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <rect x="6" y="6" width="188" height="188" rx="46" fill="#FDF8EE"/>
-      <g transform="rotate(-7 100 92)">
-        <rect x="44" y="42" width="112" height="96" rx="22" fill="#FFFDF8" stroke="#3D2618" stroke-width="6.5"/>
-        <path d="M44 64C44 51.85 53.85 42 66 42H134C146.15 42 156 51.85 156 64V76H44V64Z" fill="#E6A979" stroke="#3D2618" stroke-width="6.5"/>
-        <rect x="66" y="28" width="12" height="26" rx="6" fill="#FDF8EE" stroke="#3D2618" stroke-width="5.5"/>
-        <rect x="94" y="26" width="12" height="26" rx="6" fill="#FDF8EE" stroke="#3D2618" stroke-width="5.5"/>
-        <rect x="122" y="28" width="12" height="26" rx="6" fill="#FDF8EE" stroke="#3D2618" stroke-width="5.5"/>
-        <path d="M76 105L93 121L128 88" stroke="#3D2618" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-      </g>
-      <g stroke="#FBB03B" stroke-width="6.5" stroke-linecap="round">
-        <line x1="160" y1="54" x2="174" y2="42"/>
-        <line x1="165" y1="70" x2="182" y2="66"/>
-        <line x1="162" y1="86" x2="176" y2="92"/>
-      </g>
-      <path d="M56 164C84 156 116 156 144 164" stroke="#FBB03B" stroke-width="6" stroke-linecap="round"/>
-    </svg>`;
+  function svgRoomDecor(id) {
+    if (id === 'bookshelf') {
+      return `<svg viewBox="0 0 66 108" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="4" y="4" width="58" height="100" rx="6" fill="#A6744B" stroke="#3D2618" stroke-width="2.5"/>
+        <rect x="10" y="10" width="46" height="24" rx="2" fill="#6E4A2E"/>
+        <rect x="10" y="40" width="46" height="24" rx="2" fill="#6E4A2E"/>
+        <rect x="10" y="70" width="46" height="26" rx="2" fill="#6E4A2E"/>
+        <!-- Books row 1 -->
+        <rect x="13" y="16" width="8" height="18" rx="1.5" fill="#E0648B" stroke="#3D2618" stroke-width="1.2"/>
+        <rect x="22" y="13" width="9" height="21" rx="1.5" fill="#5CC2E6" stroke="#3D2618" stroke-width="1.2"/>
+        <rect x="32" y="18" width="7" height="16" rx="1.5" fill="#FBB03B" stroke="#3D2618" stroke-width="1.2"/>
+        <rect x="41" y="15" width="9" height="19" rx="1.5" fill="#8CC084" stroke="#3D2618" stroke-width="1.2" transform="rotate(8 45 24)"/>
+        <!-- Books row 2 -->
+        <rect x="14" y="45" width="9" height="19" rx="1.5" fill="#7D5EC9" stroke="#3D2618" stroke-width="1.2"/>
+        <rect x="24" y="48" width="8" height="16" rx="1.5" fill="#E87E45" stroke="#3D2618" stroke-width="1.2"/>
+        <circle cx="44" cy="56" r="6" fill="#F4ECE0" stroke="#3D2618" stroke-width="1.4"/>
+        <!-- Books row 3 -->
+        <rect x="14" y="76" width="11" height="20" rx="1.5" fill="#3D7A52" stroke="#3D2618" stroke-width="1.2"/>
+        <rect x="26" y="79" width="8" height="17" rx="1.5" fill="#D94359" stroke="#3D2618" stroke-width="1.2"/>
+        <rect x="36" y="75" width="10" height="21" rx="1.5" fill="#F2DC79" stroke="#3D2618" stroke-width="1.2"/>
+      </svg>`;
+    }
+    if (id === 'fern') {
+      return `<svg viewBox="0 0 58 86" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Leaves -->
+        <path d="M29 52C20 40 8 34 6 20C18 22 25 32 29 48Z" fill="#4E9A68" stroke="#224A30" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M29 52C38 40 50 34 52 20C40 22 33 32 29 48Z" fill="#62B57E" stroke="#224A30" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M29 46C22 28 24 12 29 4C34 12 36 28 29 46Z" fill="#3D7A52" stroke="#224A30" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M29 54C16 48 9 44 10 34C20 38 26 44 29 54Z" fill="#75C891" stroke="#224A30" stroke-width="1.5"/>
+        <path d="M29 54C42 48 49 44 48 34C38 38 32 44 29 54Z" fill="#4E9A68" stroke="#224A30" stroke-width="1.5"/>
+        <!-- Terracotta Pot -->
+        <path d="M14 54H44L40 80C40 82 38 83 36 83H22C20 83 18 82 18 80L14 54Z" fill="#D97A54" stroke="#3D2618" stroke-width="2.2" stroke-linejoin="round"/>
+        <rect x="11" y="48" width="36" height="8" rx="4" fill="#E68B66" stroke="#3D2618" stroke-width="2.2"/>
+      </svg>`;
+    }
+    if (id === 'lights') {
+      return `<svg viewBox="0 0 400 44" width="100%" height="100%" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0 10Q100 34 200 12Q300 34 400 10" stroke="#3D2618" stroke-width="2" fill="none" opacity="0.5"/>
+        <circle cx="52" cy="21" r="5" fill="#FBB03B"/><circle cx="52" cy="21" r="9" fill="#FBB03B" opacity="0.28"/>
+        <circle cx="104" cy="24" r="5" fill="#FFE082"/><circle cx="104" cy="24" r="9" fill="#FFE082" opacity="0.28"/>
+        <circle cx="156" cy="19" r="5" fill="#FBB03B"/><circle cx="156" cy="19" r="9" fill="#FBB03B" opacity="0.28"/>
+        <circle cx="244" cy="19" r="5" fill="#FFE082"/><circle cx="244" cy="19" r="9" fill="#FFE082" opacity="0.28"/>
+        <circle cx="296" cy="24" r="5" fill="#FBB03B"/><circle cx="296" cy="24" r="9" fill="#FBB03B" opacity="0.28"/>
+        <circle cx="348" cy="21" r="5" fill="#FFE082"/><circle cx="348" cy="21" r="9" fill="#FFE082" opacity="0.28"/>
+      </svg>`;
+    }
+    if (id === 'desk') {
+      return `<svg viewBox="0 0 72 66" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Legs -->
+        <path d="M12 40L8 64M60 40L64 64" stroke="#3D2618" stroke-width="4" stroke-linecap="round"/>
+        <!-- Body -->
+        <rect x="6" y="28" width="60" height="14" rx="4" fill="#C9956C" stroke="#3D2618" stroke-width="2.2"/>
+        <line x1="36" y1="28" x2="36" y2="42" stroke="#3D2618" stroke-width="1.8"/>
+        <circle cx="28" cy="35" r="2" fill="#3D2618"/><circle cx="44" cy="35" r="2" fill="#3D2618"/>
+        <!-- Turntable -->
+        <rect x="16" y="18" width="28" height="10" rx="2" fill="#3D2618"/>
+        <ellipse cx="28" cy="18" rx="9" ry="3" fill="#2D2A2E" stroke="#7B93F5" stroke-width="1"/>
+        <!-- Mug -->
+        <rect x="50" y="18" width="10" height="10" rx="2" fill="#FFFFFF" stroke="#3D2618" stroke-width="1.8"/>
+      </svg>`;
+    }
+    if (id === 'rug') {
+      return `<svg viewBox="0 0 170 36" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="85" cy="18" rx="82" ry="15" fill="#F2B5C4" stroke="#3D2618" stroke-width="2"/>
+        <ellipse cx="85" cy="18" rx="64" ry="10.5" fill="#FFF0F3" stroke="#E0648B" stroke-width="1.8" stroke-dasharray="6 4"/>
+        <ellipse cx="85" cy="18" rx="42" ry="6" fill="#FBB03B" opacity="0.28"/>
+      </svg>`;
+    }
+    if (id === 'sunbeam') {
+      return `<svg viewBox="0 0 180 180" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="30,0 130,0 180,180 0,180" fill="url(#sunGrad)" opacity="0.28"/>
+        <defs>
+          <linearGradient id="sunGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FFE082"/>
+            <stop offset="100%" stop-color="#FFE082" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+      </svg>`;
+    }
+    if (id === 'frame') {
+      return `<svg viewBox="0 0 52 60" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="4" y="4" width="44" height="52" rx="4" fill="#FFFDF8" stroke="#8F5E38" stroke-width="4.5"/>
+        <circle cx="20" cy="22" r="6" fill="#FBB03B"/>
+        <path d="M8 48L22 30L32 42L38 35L44 48Z" fill="#62B57E"/>
+      </svg>`;
+    }
+    if (id === 'lamp') {
+      return `<svg viewBox="0 0 46 112" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="23" cy="105" rx="14" ry="4" fill="#3D2618"/>
+        <line x1="23" y1="30" x2="23" y2="105" stroke="#3D2618" stroke-width="4" stroke-linecap="round"/>
+        <path d="M8 32L14 8H32L38 32Z" fill="#FFE8A3" stroke="#3D2618" stroke-width="2.2" stroke-linejoin="round"/>
+        <ellipse cx="23" cy="36" rx="16" ry="6" fill="#FBB03B" opacity="0.28"/>
+      </svg>`;
+    }
+    return '';
   }
 
   function svgPet(type = 'cat', size = 64, acc = null, shape = null) {
@@ -1236,6 +1340,46 @@
   /* ============================================================
      4. STATE, STORAGE & HELPERS
      ============================================================ */
+  const DEFAULT_CATEGORIES = ['Kesehatan','Olahraga','Belajar','Kerja','Pribadi','Wellness','Keuangan','Membaca','Sosial','Spiritual','Gaya Hidup','Rumah'];
+  const DAYS_SHORT = ['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+  const MOODS = [
+    { id: 'amazing', label: 'Luar biasa', color: '#E0648B' },
+    { id: 'great', label: 'Hebat', color: '#2E9E6B' },
+    { id: 'good', label: 'Baik', color: '#3B82F6' },
+    { id: 'normal', label: 'Biasa saja', color: '#D9922B' },
+    { id: 'bad', label: 'Kurang baik', color: '#E87E45' },
+    { id: 'terrible', label: 'Berat', color: '#7D5EC9' },
+    { id: 'angry', label: 'Kesal', color: '#D64550' }
+  ];
+  const ROOM_ENVS = [
+    { id: 'cozy', name: 'Cozy Room', bg: 'linear-gradient(180deg, #FDF4E7 0%, #F2DEC4 100%)' },
+    { id: 'study', name: 'Study Room', bg: 'linear-gradient(180deg, #EDF3FA 0%, #D5E2F2 100%)' },
+    { id: 'garden', name: 'Garden', bg: 'linear-gradient(180deg, #EAF6EC 0%, #CBE8D0 100%)' },
+    { id: 'cafe', name: 'Café', bg: 'linear-gradient(180deg, #F5ECE3 0%, #E3CEBB 100%)' },
+    { id: 'space', name: 'Space', bg: 'linear-gradient(180deg, #1E1A36 0%, #312857 100%)' }
+  ];
+  const PET_NAME_POOL = ['Mochi','Kiko','Milo','Boba','Nori','Pudding','Lulu','Tofu','Cinnamon','Yuki','Kopi','Coco'];
+
+  function svgLogo(size = 40) {
+    return `<svg width="${size}" height="${size}" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="6" y="6" width="188" height="188" rx="46" fill="#FDF8EE"/>
+      <g transform="rotate(-7 100 92)">
+        <rect x="44" y="42" width="112" height="96" rx="22" fill="#FFFDF8" stroke="#3D2618" stroke-width="6.5"/>
+        <path d="M44 64C44 51.85 53.85 42 66 42H134C146.15 42 156 51.85 156 64V76H44V64Z" fill="#E6A979" stroke="#3D2618" stroke-width="6.5"/>
+        <rect x="66" y="28" width="12" height="26" rx="6" fill="#FDF8EE" stroke="#3D2618" stroke-width="5.5"/>
+        <rect x="94" y="26" width="12" height="26" rx="6" fill="#FDF8EE" stroke="#3D2618" stroke-width="5.5"/>
+        <rect x="122" y="28" width="12" height="26" rx="6" fill="#FDF8EE" stroke="#3D2618" stroke-width="5.5"/>
+        <path d="M76 105L93 121L128 88" stroke="#3D2618" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <g stroke="#FBB03B" stroke-width="6.5" stroke-linecap="round">
+        <line x1="160" y1="54" x2="174" y2="42"/>
+        <line x1="165" y1="70" x2="182" y2="66"/>
+        <line x1="162" y1="86" x2="176" y2="92"/>
+      </g>
+      <path d="M56 164C84 156 116 156 144 164" stroke="#FBB03B" stroke-width="6" stroke-linecap="round"/>
+    </svg>`;
+  }
+
   const STORAGE_KEY = 'lifely_rivstudio_state_v4';
   const uid = (p = 'id') => `${p}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
   const todayStr = () => {
@@ -1726,10 +1870,25 @@
       void el.offsetWidth;
       el.style.animation = '';
     });
-    setTimeout(hideSplash, 2850);
+    setTimeout(hideSplash, 3850);
   }
+  window.replaySplash = replaySplash;
 
   function applyUserEnvironment() {
+    const u = getUser();
+    applyTheme(u.theme || 'teddy', u.mode || 'light');
+    document.documentElement.lang = u.lang || 'id';
+    document.documentElement.dir = u.lang === 'ar' ? 'rtl' : 'ltr';
+    document.body.classList.toggle('no-anim', u.anim === 'battery');
+    document.body.classList.toggle('reduced-anim', u.anim === 'reduced');
+  }
+
+  function boot() {
+    applyUserEnvironment();
+    document.getElementById('splash-tagline').textContent = t('tagline');
+    document.getElementById('splash-skip-btn').textContent = t('skip');
+    setTimeout(hideSplash, 3850);
+
     const u = getUser();
     applyTheme(u.theme || 'teddy', u.mode || 'light');
     document.documentElement.lang = u.lang || 'id';
@@ -1882,7 +2041,7 @@
       el.innerHTML = `
         <div class="ob-container">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;">
-            <div style="display:flex;align-items:center;gap:10px;">${svgLogo(42)}<div class="logo-text"><strong>Lifely</strong><span>by RivStudio</span></div></div>
+            <div style="display:flex;align-items:center;gap:10px;">${svgLogo(42)}<div class="logo-text"><strong>Lifely</strong><span class="logo-sub">Habit Tracker</span><span>by RivStudio</span></div></div>
             <div class="chip-group">
               <button class="chip ${obDraft.lang==='id'?'active':''}" onclick="setObLang('id')">ID</button>
               <button class="chip ${obDraft.lang==='en'?'active':''}" onclick="setObLang('en')">EN</button>
@@ -1943,7 +2102,7 @@
       el.innerHTML = `
         <div class="ob-container">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
-            <div style="display:flex;align-items:center;gap:10px;">${svgLogo(38)}<div class="logo-text"><strong>Lifely</strong><span>by RivStudio</span></div></div>
+            <div style="display:flex;align-items:center;gap:10px;">${svgLogo(38)}<div class="logo-text"><strong>Lifely</strong><span class="logo-sub">Habit Tracker</span><span>by RivStudio</span></div></div>
             <button class="btn btn-soft btn-sm" onclick="obStep=1;renderOnboarding()">← ${t('back')}</button>
           </div>
           <div class="ob-steps"><div class="ob-step-bar done"></div><div class="ob-step-bar done"></div></div>
@@ -2092,7 +2251,7 @@
     document.getElementById('sidebar').innerHTML = `
       <button class="logo-btn" id="tour-logo-desktop" onclick="openLogoHub('users')">
         ${svgLogo(40)}
-        <div class="logo-text"><strong>Lifely</strong><span>by RivStudio</span></div>
+        <div class="logo-text"><strong>Lifely</strong><span class="logo-sub">Habit Tracker</span><span>by RivStudio</span></div>
       </button>
       <div style="display:flex;flex-direction:column;gap:4px;">
         <button class="side-nav-btn ${currentView==='home'?'active':''}" onclick="switchView('home')">${svgIcon('home')} ${t('navHome')}</button>
@@ -2116,7 +2275,7 @@
     document.getElementById('top-header').innerHTML = `
       <button class="logo-btn mobile-logo" id="tour-logo" onclick="openLogoHub('users')">
         ${svgLogo(36)}
-        <div class="logo-text"><strong>Lifely</strong><span>by RivStudio</span></div>
+        <div class="logo-text"><strong>Lifely</strong><span class="logo-sub">Habit Tracker</span><span>by RivStudio</span></div>
       </button>
       <div style="display:flex;align-items:center;gap:8px;margin-inline-start:auto;">
         <span class="pill pill-primary">${svgIcon('flame',14)} ${u.streak || 0}</span>
@@ -2658,20 +2817,22 @@
       <div class="room-stage" style="height:${height}px;background:${env.bg};">
         <svg class="room-scene-svg" viewBox="0 0 400 220" preserveAspectRatio="none" aria-hidden="true">
           <rect x="0" y="156" width="400" height="64" fill="rgba(61,38,24,0.08)"/>
-          <rect x="145" y="34" width="110" height="82" rx="20" fill="rgba(255,255,255,0.45)" stroke="rgba(61,38,24,0.14)" stroke-width="2"/>
+          <line x1="0" y1="156" x2="400" y2="156" stroke="rgba(61,38,24,0.14)" stroke-width="2"/>
+          <rect x="145" y="34" width="110" height="82" rx="20" fill="rgba(255,255,255,0.48)" stroke="rgba(61,38,24,0.16)" stroke-width="2.5"/>
           <line x1="200" y1="34" x2="200" y2="116" stroke="rgba(61,38,24,0.14)" stroke-width="2"/>
           <line x1="145" y1="75" x2="255" y2="75" stroke="rgba(61,38,24,0.14)" stroke-width="2"/>
         </svg>
-        <div style="position:absolute;top:10px;left:12px;z-index:3;font-size:11px;font-weight:800;background:rgba(255,255,255,0.86);color:#2D1B0F;padding:3px 9px;border-radius:99px;">Tier ${tier}/7 • ${env.name}</div>
+        <div style="position:absolute;top:10px;left:12px;z-index:4;font-size:11px;font-weight:800;background:rgba(255,255,255,0.88);color:#2D1B0F;padding:3px 9px;border-radius:99px;">Tier ${tier}/7 • ${env.name}</div>
         ${ROOM_DECOR_ITEMS.map(item => {
           const unlocked = lv >= item.unlockLv;
           const active = Array.isArray(u.roomDecor) ? u.roomDecor.includes(item.id) : (tier >= item.unlockLv);
           if (!active) return '';
-          return `<div class="room-prop ${unlocked ? '' : 'locked'}" style="${item.style};z-index:2;" title="${item.label}">${item.icon}</div>`;
+          return `<div class="room-prop ${unlocked ? '' : 'locked'}" style="${item.style};z-index:${item.id==='rug'?1:item.id==='sunbeam'?1:2};" title="${item.label}">${svgRoomDecor(item.id)}</div>`;
         }).join('')}
         <div class="room-decor-layer">
-          <div class="pet-bounce" onclick="petReact('${escapeHtml(u.petName || 'Mochi')}: Sayang kamu!')">${svgPet(u.petType, height > 190 ? 96 : 74, u.petAccessory || 'none', u.petShape || 'chubby')}</div>
+          <div class="pet-bounce" id="room-pet-actor" onclick="interactPet('pet')">${svgPet(u.petType, height > 190 ? 96 : 74, u.petAccessory || 'none', u.petShape || 'chubby')}</div>
         </div>
+        <div class="room-action-fx" id="room-action-fx"></div>
       </div>`;
   }
 
@@ -3001,8 +3162,8 @@
       `;
     } else if (hubTab === 'about') {
       body = `
-        <div style="text-align:center;margin-bottom:12px;">${svgLogo(64)}<h4 style="margin:6px 0 0;">Lifely by RivStudio</h4><p style="margin:2px 0;font-size:12.5px;color:var(--text-muted);">${t('tagline')}</p></div>
-        <p style="font-size:13.5px;"><strong>Lifely by RivStudio</strong> adalah teman harian untuk mencatat kebiasaan, tugas khusus hari ini, jurnal pribadi, dan tumbuh bersama hewan peliharaan virtualmu — semuanya 100% tersimpan aman offline di perangkatmu.</p>
+        <div style="text-align:center;margin-bottom:12px;">${svgLogo(64)}<h4 style="margin:6px 0 0;">Lifely — Habit Tracker</h4><div style="font-size:12px;font-weight:700;color:var(--primary);">by RivStudio</div><p style="margin:4px 0;font-size:12.5px;color:var(--text-muted);">${t('tagline')}</p></div>
+        <p style="font-size:13.5px;"><strong>Lifely — Habit Tracker by RivStudio</strong> adalah teman harian untuk mencatat kebiasaan, tugas khusus hari ini, jurnal pribadi, dan tumbuh bersama hewan peliharaan virtualmu — semuanya 100% tersimpan aman offline di perangkatmu.</p>
         <ul style="font-size:13px;padding-inline-start:18px;color:var(--text-muted);line-height:1.7;">
           <li><strong>Kebiasaan Hari Ini:</strong> Mendukung multi-centang 1 per 1 (bisa dibatalkan kembali), counter, timer, dan input otomatis dari catatan simpel.</li>
           <li><strong>Tugas Harian:</strong> Untuk kegiatan khusus tanggal tertentu lengkap dengan jam mulai/selesai, durasi, dan catatan.</li>
@@ -3016,33 +3177,62 @@
       `;
     } else {
       body = `
-        <div style="display:flex;flex-direction:column;gap:10px;">
-          <canvas id="wrapped-canvas" width="540" height="720" style="width:100%;max-height:360px;object-fit:contain;border-radius:18px;border:1px solid var(--border);"></canvas>
-          <button class="btn btn-primary" onclick="downloadWrappedPng()">⬇️ Download PNG Wrapped</button>
-          <div class="row-2">
-            <button class="btn btn-soft btn-sm" onclick="exportJsonData()">${t('exportJson')}</button>
-            <button class="btn btn-soft btn-sm" onclick="window.print()">${t('printPdf')}</button>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+          <canvas id="wrapped-canvas" width="540" height="720" style="width:100%;max-width:300px;border-radius:18px;border:1px solid var(--border);box-shadow:var(--shadow-md);"></canvas>
+          <button class="btn btn-primary" style="width:100%;" onclick="downloadWrappedPng()">⬇️ Unduh PNG Wrapped</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;width:100%;">
+            <button class="btn btn-soft btn-sm" style="flex:1;" onclick="exportJsonData()">${t('exportJson')}</button>
+            <button class="btn btn-danger btn-sm" style="flex:1;" onclick="resetAllData()">${t('resetData')}</button>
           </div>
-          <button class="btn btn-danger btn-sm" onclick="resetAllData()">${t('resetData')}</button>
         </div>
       `;
     }
 
-    openModal('Lifely by RivStudio', `
+    openModal('Lifely — Habit Tracker', `
       <div class="tabs">
-        <button class="tab-btn ${hubTab==='users'?'active':''}" onclick="openLogoHub('users')">${t('logoHubUsers')}</button>
-        <button class="tab-btn ${hubTab==='settings'?'active':''}" onclick="openLogoHub('settings')">${t('logoHubSettings')}</button>
-        <button class="tab-btn ${hubTab==='about'?'active':''}" onclick="openLogoHub('about')">${t('logoHubAbout')}</button>
-        <button class="tab-btn ${hubTab==='wrapped'?'active':''}" onclick="openLogoHub('wrapped')">${t('logoHubWrapped')}</button>
+        <button type="button" class="tab-btn ${hubTab==='users'?'active':''}" onclick="openLogoHub('users')">${t('logoHubUsers')}</button>
+        <button type="button" class="tab-btn ${hubTab==='settings'?'active':''}" onclick="openLogoHub('settings')">${t('logoHubSettings')}</button>
+        <button type="button" class="tab-btn ${hubTab==='about'?'active':''}" onclick="openLogoHub('about')">${t('logoHubAbout')}</button>
+        <button type="button" class="tab-btn ${hubTab==='wrapped'?'active':''}" onclick="openLogoHub('wrapped')">${t('logoHubWrapped')}</button>
       </div>
       ${body}
     `);
 
-    if (hubTab === 'users') bindAvatarPicker('hub', u, () => { saveState(); renderMain(); });
-    if (hubTab === 'wrapped') drawWrappedCanvas();
+    if (hubTab === 'users') {
+      bindAvatarPicker('hub', u, () => { saveState(); renderMain(); });
+    } else if (hubTab === 'wrapped') {
+      setTimeout(drawWrappedCanvas, 50);
+    }
   }
-
-  window.switchActiveUser = id => { STATE.activeUserId = id; saveState(); applyUserEnvironment(); renderMain(); renderLogoHub(); };
+  window.switchActiveUser = id => {
+    const target = STATE.users.find(u => u.id === id);
+    if (!target) return;
+    STATE.activeUserId = id;
+    saveState();
+    applyUserEnvironment();
+    renderMain();
+    renderLogoHub();
+    toast(`Beralih ke akun ${target.name}!`);
+  };
+  window.createNewUserAccount = () => {
+    const newUser = createEmptyUser({
+      name: `Pengguna ${STATE.users.length + 1}`,
+      avatarEmoji: '🌟',
+      petName: PET_NAME_POOL[Math.floor(Math.random() * PET_NAME_POOL.length)],
+      theme: getUser().theme || 'teddy',
+      mode: getUser().mode || 'light',
+      lang: getUser().lang || 'id',
+      onboarded: true,
+      tourDone: true
+    });
+    STATE.users.push(newUser);
+    STATE.activeUserId = newUser.id;
+    saveState();
+    applyUserEnvironment();
+    renderMain();
+    renderLogoHub();
+    toast(`Akun baru "${newUser.name}" dibuat & aktif!`);
+  };
   window.setPetType = p => {
     const u = getUser();
     u.petType = p;
@@ -3082,6 +3272,44 @@
   window.interactPet = action => {
     const u = getUser();
     const name = u.petName || 'Mochi';
+    const fx = document.getElementById('room-action-fx');
+    const actor = document.getElementById('room-pet-actor');
+    if (actor) {
+      actor.classList.remove('pet-happy');
+      void actor.offsetWidth;
+      actor.classList.add('pet-happy');
+    }
+    if (fx) {
+      fx.innerHTML = '';
+      void fx.offsetWidth;
+      if (action === 'pet') {
+        fx.innerHTML = `<div class="fx-hand">
+          <svg width="52" height="52" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18 36V18a4 4 0 1 1 8 0v12M26 26V14a4 4 0 1 1 8 0v14M34 26V16a4 4 0 1 1 8 0v16M42 28V22a4 4 0 1 1 8 0v18c0 10-7 16-16 16H26c-7 0-12-5-14-12l-3-8a4 4 0 0 1 7-4l2 4" fill="#FFD9BD" stroke="#3D2618" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>`;
+      } else if (action === 'feed') {
+        fx.innerHTML = `<div class="fx-treat">
+          <svg width="44" height="44" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="24" cy="24" r="17" fill="#D98A4E" stroke="#3D2618" stroke-width="3"/>
+            <circle cx="17" cy="18" r="2.8" fill="#3D2618"/>
+            <circle cx="29" cy="16" r="2.4" fill="#3D2618"/>
+            <circle cx="23" cy="27" r="3" fill="#3D2618"/>
+            <circle cx="32" cy="28" r="2.2" fill="#3D2618"/>
+            <circle cx="16" cy="30" r="2" fill="#3D2618"/>
+          </svg>
+        </div>`;
+      } else if (action === 'play') {
+        fx.innerHTML = `<div class="fx-toy">
+          <svg width="48" height="60" viewBox="0 0 48 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="24" y1="0" x2="24" y2="30" stroke="#3D2618" stroke-width="2.5" stroke-dasharray="3 2"/>
+            <circle cx="24" cy="40" r="14" fill="#E0648B" stroke="#3D2618" stroke-width="2.8"/>
+            <path d="M13 36Q24 42 35 34M12 44Q24 38 36 45" stroke="#FFF0F3" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </div>`;
+      }
+      setTimeout(() => { if (fx) fx.innerHTML = ''; }, 1350);
+    }
     if (action === 'feed') {
       spawnConfetti();
       petReact(`${name}: Nyam! Camilannya enak!`);
@@ -3129,9 +3357,9 @@
     g.addColorStop(0, '#FFF6E8'); g.addColorStop(1, '#F2CFA6');
     ctx.fillStyle = g; ctx.fillRect(0, 0, 540, 720);
     ctx.fillStyle = '#3D2618'; ctx.textAlign = 'center';
-    ctx.font = '800 38px sans-serif'; ctx.fillText('Lifely Wrapped', 270, 96);
-    ctx.font = '700 18px sans-serif'; ctx.fillStyle = '#B86F35'; ctx.fillText('by RivStudio', 270, 128);
-
+    ctx.font = '800 38px sans-serif'; ctx.fillText('Lifely Wrapped', 270, 90);
+    ctx.font = '700 17px sans-serif'; ctx.fillStyle = '#705847'; ctx.fillText('Habit Tracker', 270, 116);
+    ctx.font = '700 16px sans-serif'; ctx.fillStyle = '#B86F35'; ctx.fillText('by RivStudio', 270, 138);
     const drawStats = () => {
       ctx.fillStyle = '#3D2618'; ctx.font = '800 28px sans-serif';
       ctx.fillText(u.name || 'Sahabat', 270, 316);
